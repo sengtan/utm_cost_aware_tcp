@@ -1,0 +1,35 @@
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Jupyter & IDEs
+.ipynb_checkpoints/
+.vscode/
+.idea/
+
+# OS & Temp
+.DS_Store
+Thumbs.db
+*.tmp
+*.log
+
+# Large Raw Datasets (keep README / provenance, ignore bulk CSV/archives)
+data/raw/*
+!data/raw/README.md
+!data/raw/.gitkeep
+*.tar.gz
+*.zip
+*.7z
+*.parquet
+
+# Large intermediate experiment dumps (optional - adjust if you want small CSVs tracked)
+results/*.pkl
+results/*.joblib
