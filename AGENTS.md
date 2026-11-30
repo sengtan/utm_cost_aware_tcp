@@ -50,7 +50,7 @@ We work in two nested cadences:
   - First test $T_1$: $\text{Cost}(T_1) = \sum_{c \in A(T_1)} S(c) + R(T_1)$
   - Subsequent test $T_i$ ($i \ge 2$): $\text{Cost}(T_i) = \sum_{c \in (A(T_i) \setminus A(T_{i-1}))} S(c) + R(T_i)$
   - Total makespan: $\text{TotalTime}(L) = \text{Cost}(T_1) + \sum_{i=2}^{k} \text{Cost}(T_i)$
-  - *Open clarification (`ISS-02`):* Document exact physical bench-state assumption (exclusive single-rig teardown vs. persistent bench cache) before freezing `src/cost_model.py`.
+  - *Bench-state assumption (`DEC-03` / `ISS-02`):* Exclusive active-rig isolation (unused components $A(T_{i-1}) \setminus A(T_i)$ are cleared on transition; teardown folded into $S(c)$; $R(T_i) = E(T_i) + \rho(T_i)$ covers execution + mandatory non-shareable per-test reset). See `docs/cost_model_assumptions.md`.
 - **Evaluation Metrics:**
   - **Total Testing Time (Makespan):** Full-suite execution + sequence-dependent setup time.
   - **APFD** & **APFDc:** Standard and cost-cognizant Average Percentage of Faults Detected across the prioritized sequence.

@@ -4,6 +4,74 @@
 
 ---
 
+## 2026-11-30 | `[L2-Data]` `DEC-04` — Lock Dataset Selection: Westermo (Primary) + ABB (Secondary) + Synthetic
+- **What was done:**
+  - Evaluated 6 candidate TCP datasets (Westermo, ABB Paint Control/IOF/ROL, TCP-CI, SDC-Scissor, SIR/Defects4J) against 5 selection criteria: industrial/embedded origin, black-box observability, metadata for component mapping, TCP literature precedent, and public availability.
+  - Recorded [`DEC-04`](./DECISIONS.md) adopting a 3-tier evaluation design:
+    1. **Westermo** (primary) — richest metadata (`system`, `path`, `parameters`) for defensible component mapping.
+    2. **ABB Paint Control & IOF/ROL** (secondary) — most cited TCP benchmark, enables direct comparison with 20+ prior papers; low marginal effort.
+    3. **Synthetic generator** (`DAT-04`) — controlled sensitivity analysis across setup-to-execution ratio, sharing density, fault skew, and suite size.
+  - Rejected TCP-CI (no hardware context), SDC-Scissor (simulation only), and SIR/Defects4J (violates black-box assumption).
+  - Documented 5 explicit dataset selection criteria for Chapter 4, Section 4.2 (viva defense ready).
+- **Key rationale:** Two real industrial benchmarks from distinct domains (networking + robotics) pre-empt generalizability concerns. More datasets multiply effort without adding hardware-dependent diversity. Fewer datasets invite examiner pushback.
+- **Verification:** Decision documentation only; no code or data files modified.
+- **Next small loop:** `DAT-01` (download & inspect Westermo) or `ISS-03`–`ISS-05` from L1-Model backlog.
+
+---
+
+## 2026-11-30 | `[L1-Model]` `ISS-01` — Verify & Finalize Section 4.3 Analytical Proof
+- **What was done:**
+  - Computationally verified every numerical claim in [`docs/analytical_proof_sec4_3.md`](./docs/analytical_proof_sec4_3.md) via exhaustive Python enumeration of all $5! = 120$ permutations (scratch script `verify_proof.py`).
+  - All step costs, cumulative times, cumulative faults, makespans, $\text{APFD}_c$ values, and Faults@Budget numbers match the document exactly.
+  - Expanded [`tests/test_analytical_proof.py`](./tests/test_analytical_proof.py) from the original 2 tests to **42 pytest assertions** organized in 9 test classes, covering:
+    - Suite definition properties (fault sum = 1.0, standalone costs, total execution)
+    - Each approach's step costs, makespans, cumulative faults, $\text{APFD}_c$, and Faults@Budget
+    - Strict dominance of Approach 3 over Approaches 1 and 2 on all three metrics
+    - Exhaustive 120-permutation: global min makespan = 65, Pareto-optimality, best $\text{APFD}_c$ among min-makespan sequences
+    - Cost model edge cases (single test, identical/disjoint/superset/subset component transitions)
+  - **42 passed, 0 failed** (`pytest tests/test_analytical_proof.py -v`, 0.13s).
+  - Updated Section 4 of `analytical_proof_sec4_3.md` with the full **Pareto front table** (3 Pareto-optimal sequences) and enriched takeaways:
+    - Approach 3 is the global minimum makespan (65 min) **and** achieves the best $\text{APFD}_c$ among all 24 sequences that tie at 65 min.
+    - The highest-$\text{APFD}_c$ sequence overall (`0.6287`, `T1→T2→T4→T3→T5`) inflates makespan from 65 to 93 min (+43%), demonstrating the genuine trade-off that motivates bi-objective NSGA-II.
+  - Added Section 5 (Computational Verification) to the document referencing the 42 pytest tests.
+- **Key findings:**
+  - Approach 3 (`T1→T2→T3→T4→T5`) strictly dominates Approach 2 (Fault-Only) on **all** evaluation criteria: makespan (65 vs 93, −30.1%), $\text{APFD}_c$ (0.5795 vs 0.5457, +6.2%), Faults@30min (0.58 vs 0.26, +2.23×).
+  - The C1 cluster saves 28 min of setup transitions; the T4→T5 C2 reuse saves another 14 min.
+  - **ISS-01 is fully resolved.** The original problem (Approach 2 beating Approach 3) no longer exists; the redesigned proof has been verified exhaustively and by pytest.
+- **Verification:** `pytest tests/test_analytical_proof.py -v` → 42 passed, 0 failed.
+- **Next small loop:** `DAT-01` (download & inspect Westermo `test-results-dataset`) or `ISS-03` / `ISS-04` / `ISS-05` from L1-Model backlog.
+
+---
+
+## 2026-11-29 | `[L1-Model]` `ISS-02` — Lock Eq. (4.2) Physical Bench-State & Teardown Assumption (A1)
+- **What was done:**
+  - Evaluated four candidate interpretations of Eq. (4.2) against RQ1–RQ3, implementation complexity, and public-benchmark grounding (`Westermo`, `ABB Robotics`): Exclusive Active-Rig with Folded Teardown (`A1`), Exclusive Active-Rig with Explicit Teardown `D(c)` (`A2`), Hybrid Mutex Slots + Persistent Cache (`B`), and Pure Persistent Cache (`C`).
+  - Selected **A1 (Exclusive Active-Rig Isolation with Folded Teardown)** and recorded [`DEC-03`](./DECISIONS.md) in [`DECISIONS.md`](./DECISIONS.md).
+  - Updated [`AGENTS.md`](./AGENTS.md) canonical conventions (`Section 6`) and marked `ISS-02` done in [`TASKBOARD.md`](./TASKBOARD.md).
+  - Created [`docs/cost_model_assumptions.md`](./docs/cost_model_assumptions.md) with thesis/viva-ready worked numerical examples comparing **A1 vs. A2** (`S=10, R=5, D=2` trace) and demonstrating **Cost-Aware vs. Cost-Unaware** savings on **retests and immediate setup reuse**.
+- **Key modeling rationale:**
+  - Persistent bench cache (`C`) makes full-suite makespan order-invariant, contradicting RO2.
+  - Explicit separate teardown (`A2`) pairs every setup with one teardown across a clean start/end run, making total makespan and optimal ordering equivalent to `A1` (`S'(c) = S(c) + D(c)`) while forcing an unmeasured second synthetic parameter `D(c)` on public datasets.
+  - Under `A1`, consecutive reuse and immediate retests incur zero reconfiguration cost (`A(T_i) \ A(T_{i-1}) = empty`), charging only `R(T_i) = E(T_i) + rho(T_i)`.
+- **Verification:** Documentation-only modeling loop; no Python source or test files modified.
+- **Next small loop:** `ISS-01` (redesign Section 4.3 5-test analytical proof) or `DAT-01` (download and inspect Westermo `test-results-dataset`).
+
+---
+
+## 2026-11-28 | `[Setup]` `SET-01` — Python Environment & Test Runner Configuration
+- **What was done:**
+  - Installed standard Python `3.12.10` (`Python.Python.3.12` via `winget`, located at `C:\Users\tanse\AppData\Local\Programs\Python\Python312\python.exe`) because the pre-existing Microsoft Store `WindowsApps` Python alias failed inside the restricted execution environment.
+  - Created `.venv` with Python `3.12.10` (`pip 25.0.1`) and added [`pyproject.toml`](./pyproject.toml), [`requirements.txt`](./requirements.txt), and [`tests/test_env_smoke.py`](./tests/test_env_smoke.py).
+  - Updated [`README.md`](./README.md) with `.venv` setup and test execution commands.
+- **Key findings / issues resolved:**
+  - Windows Smart App Control (`VerifiedAndReputablePolicyState = 1`) blocked unsigned C-extension `.pyd` files from bleeding-edge PyPI releases (`pandas 3.1.1`, `matplotlib 3.11.2`, `scipy 1.18.1`, `cffi 2.1.1`).
+  - Pinning established releases (`numpy==2.2.6`, `pandas==2.2.3`, `pyyaml==6.0.4`, `pymoo==0.6.2`, `cffi==1.17.1`, `scipy==1.15.2`, `matplotlib==3.9.4`, `pytest==9.2.0`) resolved all DLL load blocks cleanly.
+- **Verification:**
+  - `.\.venv\Scripts\python.exe -m pytest` ran inside the sandbox and passed (`3 passed, 13 warnings in 1.92s` in [`tests/test_env_smoke.py`](./tests/test_env_smoke.py), verifying `NSGA2`, `scipy.stats.mannwhitneyu`, `pandas`, `matplotlib`, `yaml`, and `src` package imports).
+- **Next small loop:** `ISS-02` (clarify Eq. 4.2 physical setup/teardown assumption and log in `DECISIONS.md`).
+
+---
+
 ## 2026-11-28 | `[Setup]` `SET-00` — Workspace Initialization & Proposal Audit
 - **What was done:**
   - Audited Dissertation II proposal draft and CV to align thesis scope with remaining 2-semester timeline and job change.

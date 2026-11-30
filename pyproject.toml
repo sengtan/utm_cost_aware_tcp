@@ -1,0 +1,25 @@
+[project]
+name = "utm-cost-aware-tcp"
+version = "0.1.0"
+description = "Cost-Aware Test Case Prioritization for Hardware-Dependent Systems"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "numpy==2.2.6",
+    "pandas==2.2.3",
+    "pyyaml==6.0.4",
+    "pymoo==0.6.2",
+    "cffi==1.17.1",
+    "scipy==1.15.2",
+    "matplotlib==3.9.4",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.2.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-v"

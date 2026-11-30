@@ -11,12 +11,6 @@
 ---
 
 ## Ready Next (Small Loops)
-- [ ] **`SET-01` `[Setup]` Configure Python environment & test runner**
-  - Resolve Windows Python path / virtual environment (`.venv`), install core dependencies (`numpy`, `pandas`, `pyyaml`, `pymoo` or `deap`, `scipy`, `matplotlib`, `pytest`), and verify `pytest` runs cleanly.
-- [ ] **`ISS-02` `[L1-Model]` Clarify Eq. (4.2) physical setup/teardown assumption**
-  - Decide whether switching from $T_{i-1}$ to $T_i$ tears down unused components (`A(T_{i-1}) \setminus A(T_i)`), whether teardown has a separate cost or is folded into $S(c)$, and whether fixed mandatory resets (`R(T_i)`) cover per-test reset overhead. Log choice in `DECISIONS.md`.
-- [ ] **`ISS-01` `[L1-Model]` Fix Section 4.3 Analytical Proof (Table 3)**
-  - Current 30-min toy example yields Approach 2 (`[TC4]`, 30 min, fault `0.9`) > Approach 3 (`[TC1, TC3]`, 27 min, fault `0.8`), which weakens the thesis claim. Redesign the 5-test analytical proof so Component Sharing clearly dominates on APFDc and/or faults-within-budget.
 - [ ] **`DAT-01` `[L2-Data]` Download & inspect Westermo `test-results-dataset`**
   - Pull sample/full dataset from `westermo/test-results-dataset`, inspect columns (`jid`, `system`, `sessiontype`, `rel`, `tid`, `path`, `parameters`, `oduration`, `result`), missing values, cycle structure, and failure rates.
 
@@ -69,4 +63,7 @@
 ---
 
 ## Done
+- [x] **`ISS-01` `[L1-Model]` Fix Section 4.3 Analytical Proof (Table 3)** (Redesigned 5-test proof verified: Approach 3 strictly dominates on makespan `65 vs 93`, APFDc `0.5795 vs 0.5457`, and Faults@30min `0.58 vs 0.26`; Pareto front documented; 42 pytest assertions pass in `tests/test_analytical_proof.py`)
+- [x] **`ISS-02` `[L1-Model]` Clarify Eq. (4.2) physical setup/teardown assumption** (`DEC-03` accepted: Exclusive Active-Rig / Folded Teardown A1; worked examples saved in `docs/cost_model_assumptions.md`)
+- [x] **`SET-01` `[Setup]` Configure Python environment & test runner** (`.venv` on Python 3.12.10, `requirements.txt`, `pyproject.toml`, `pytest` smoke suite passing)
 - [x] **`SET-00` `[Setup]` Initialize research workspace** (`AGENTS.md`, `TASKBOARD.md`, `WORKLOG.md`, `DECISIONS.md`, folder structure, Git repo & remote `utm_cost_aware_tcp`).

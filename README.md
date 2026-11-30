@@ -15,3 +15,10 @@ UTM Master of Computer Science (Mixed Mode) — Dissertation II workspace for **
 - `experiments/` — Reproducible experiment runners and plotting scripts
 - `results/` — Generated result tables, plots, and statistical test outputs
 - `tests/` — Pytest unit tests verifying cost model and evaluation metrics
+
+## Environment Setup & Testing (Windows PowerShell)
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pytest
+```
