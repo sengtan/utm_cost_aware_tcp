@@ -73,6 +73,8 @@ Groups compatible `C1` tests first (in descending fault order) and transitions s
 
 ## 3. Summary Comparison (Replacement for Table 3)
 
+> **Scope convention (`DEC-07` / `ISS-03`):** Each approach below is a complete five-test permutation; no ordering is shortened to fit a budget. The 25%, 50%, and 75% budgets are post-prioritization cutoffs computed from Approach 1's unoptimized makespan of 107 min: 26.75, 53.50, and 80.25 min. `APFDc` covers the full permutation, while `Faults@Budget` reports only fault potential whose full step cost completes by the cutoff.
+
 Using weighted cost-cognizant $\text{APFD}_c$:
 $$\text{APFD}_c(L) = \frac{\sum_{i=1}^{n} F(T_i) \left( \sum_{k=i}^{n} c_k - \frac{1}{2} c_i \right)}{\text{TotalTime}(L) \cdot \sum_{i=1}^{n} F(T_i)}$$
 where $c_i = \text{Cost}(T_i)$ in sequence $L$.

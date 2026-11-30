@@ -6,33 +6,22 @@
 ---
 
 ## In Progress
-- *(Empty — pick the first Small Loop from `Ready Next`)*
+- *(Empty — DAT-04 complete)*
 
 ---
 
 ## Ready Next (Small Loops)
-- [ ] **`DAT-01` `[L2-Data]` Download & inspect Westermo `test-results-dataset`**
-  - Pull sample/full dataset from `westermo/test-results-dataset`, inspect columns (`jid`, `system`, `sessiontype`, `rel`, `tid`, `path`, `parameters`, `oduration`, `result`), missing values, cycle structure, and failure rates.
+- *(DAT-04 complete; next loop is in L3-Algo)*
 
 ---
 
 ## Backlog
 
 ### Loop 1: Model & Scope Hardening (`[L1-Model]`)
-- [ ] **`ISS-03` `[L1-Model]` Reconcile TCP full permutation vs. time-budget cutoff**
-  - Ensure proposal & code consistently treat TCP as full permutation prioritization (Chapter 1) while evaluating time-constrained performance via `APFDc` and `Recall@Budget` (25% / 50% / 75% time budgets).
-- [ ] **`ISS-04` `[L1-Model]` Decide scope of test-to-test blocking dependencies**
-  - Section 3.2.1 mentions "if Test A fails, Test B & C are blocked", which is absent in Chapter 4. Either formulate precedence constraints in NSGA-II or explicitly scope dependencies out as Future Work.
-- [ ] **`ISS-05` `[L1-Model]` Remove or replace NLP dependency in Ch. 3 & Ch. 4**
-  - NLP in Section 4.2.2 was only needed to parse proprietary hearing-aid Word/Excel preconditions. Decide whether to remove NLP cleanly so software requirements stay lean.
+- *(ISS-05 complete; no open model items)*
 
 ### Loop 2: Datasets & Simulation (`[L2-Data]`)
-- [ ] **`DAT-02` `[L2-Data]` Download & inspect ABB Robotics (`Paint Control` & `IOF/ROL`)**
-  - Inspect cycle structure, test durations, and fault histories from RETECS replication data (`mregorova/RETECS` or `AsmarMuqeet/BootQA`).
-- [ ] **`DAT-03` `[L2-Data]` Design setup-component mapping for public benchmarks**
-  - Define a deterministic, defensible way to attach hardware/configuration setup components and setup times $S(c)$ to Westermo (e.g., via `system`, `path`, `parameters`) and ABB suites, plus low/medium/high setup-overhead regimes.
-- [ ] **`DAT-04` `[L2-Data]` Build parameterized synthetic testbed generator**
-  - Generate configurable test suites ($N \in \{50, 100, 200\}$) varying setup-to-execution ratio, component-sharing density, and fault-potential skew for controlled sensitivity experiments.
+- *(No open items)*
 
 ### Loop 3: Algorithms & Experiments (`[L3-Algo]`)
 - [ ] **`ALG-01` `[L3-Algo]` Implement `src/cost_model.py`, `src/metrics.py`, and unit tests**
@@ -63,7 +52,16 @@
 ---
 
 ## Done
+- [x] **`ISS-05` `[L1-Model]` Remove NLP dependency in Ch. 3 & Ch. 4** (`DEC-09`; proprietary Word/Excel precondition extraction was removed; deterministic structured-field mappings replace it with no NLP package or source-text parsing)
+- [x] **`DAT-04` `[L2-Data]` Build parameterized synthetic testbed generator** (Generated 81 one-seed suites in a 3×3×3×3 factorial: $N\in\{50,100,200\}$ × setup ratio × sharing density × fault skew. Implementation: `src/synthetic_generator.py`, `experiments/generate_synthetic_testbeds.py`, `tests/test_synthetic_generator.py`; artifacts: `data/synthetic/synthetic_manifest.csv`, `synthetic_summary.json`, 81 test/component CSV pairs, and `synthetic_testbed_report.md`; `DEC-06` records the synthetic generator conventions.)
+- [x] **`DAT-03` `[L2-Data]` Design setup-component mapping for public benchmarks** (Westermo: 354 actionable tests, 390 unique components, median 5 components/test. ABB Paint Control: 89 tests/16 proxy clusters. IOF/ROL: 1,941 tests/16 proxy clusters. Low/medium/high setup costs use 0.25x/1x/2x benchmark median runtime. Implementation: `src/setup_mapping.py`, `experiments/build_setup_mappings.py`, `tests/test_setup_mapping.py`; report: `data/processed/dat03_setup_component_mapping_report.md`; `DEC-05` records the mapping and limitations.)
+- [x] **`DAT-02` `[L2-Data]` Download & inspect ABB Robotics (`Paint Control` & `IOF/ROL`)** (Cloned RETECS at commit `9980ab6035f7...` and BootQA at commit `3569aebf5f0f...`; inspected Paint Control (25,594 rows, 89 tests, 352 cycles, 19.36% failure) and IOF/ROL (32,260 rows, 1,941 tests, 320 cycles, 28.79% failure). Reproducible inspection in `experiments/inspect_abb_retecs.py`; report at `data/processed/abb_retecs_inspection_report.md`; no native setup-component fields found.)
+- [x] **`DAT-01` `[L2-Data]` Download & inspect Westermo `test-results-dataset`** (Cloned repo, unzipped `test-results.csv` (1,063,915 rows × 14 cols, 361 unique tests, 9 systems, 528 days). 5% failure rate, median test duration 79s, 366 unique path-words → natural component mapping for $A(T_i)$. Full report in `data/processed/westermo_inspection_report.md`)
 - [x] **`ISS-01` `[L1-Model]` Fix Section 4.3 Analytical Proof (Table 3)** (Redesigned 5-test proof verified: Approach 3 strictly dominates on makespan `65 vs 93`, APFDc `0.5795 vs 0.5457`, and Faults@30min `0.58 vs 0.26`; Pareto front documented; 42 pytest assertions pass in `tests/test_analytical_proof.py`)
 - [x] **`ISS-02` `[L1-Model]` Clarify Eq. (4.2) physical setup/teardown assumption** (`DEC-03` accepted: Exclusive Active-Rig / Folded Teardown A1; worked examples saved in `docs/cost_model_assumptions.md`)
 - [x] **`SET-01` `[Setup]` Configure Python environment & test runner** (`.venv` on Python 3.12.10, `requirements.txt`, `pyproject.toml`, `pytest` smoke suite passing)
 - [x] **`SET-00` `[Setup]` Initialize research workspace** (`AGENTS.md`, `TASKBOARD.md`, `WORKLOG.md`, `DECISIONS.md`, folder structure, Git repo & remote `utm_cost_aware_tcp`).
+- [x] **`ISS-03` `[L1-Model]` Reconcile TCP full permutation vs. time-budget cutoff** (`DEC-07`; complete permutation plus 25/50/75% baseline-relative post-evaluation cutoffs)
+  - Ensure proposal & code consistently treat TCP as full permutation prioritization (Chapter 1) while evaluating time-constrained performance via `APFDc` and `Recall@Budget` (25% / 50% / 75% time budgets).
+- [x] **`ISS-04` `[L1-Model]` Decide scope of test-to-test blocking dependencies** (`DEC-08`; blocking/dependency constraints explicitly out of current scope; complete permutations and no prerequisite graph)
+  - Section 3.2.1's fail-blocked-test example is operational motivation, not an algorithm constraint. Static or dynamic dependencies are deferred until native/reproducible dependency data is available.

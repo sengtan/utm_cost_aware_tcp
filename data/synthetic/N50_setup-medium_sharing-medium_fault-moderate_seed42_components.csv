@@ -1,0 +1,11 @@
+suite_id,component_id,setup_time
+N50_setup-medium_sharing-medium_fault-moderate_seed42,component:000,73.997
+N50_setup-medium_sharing-medium_fault-moderate_seed42,component:001,135.312
+N50_setup-medium_sharing-medium_fault-moderate_seed42,component:002,155.764
+N50_setup-medium_sharing-medium_fault-moderate_seed42,component:003,99.998
+N50_setup-medium_sharing-medium_fault-moderate_seed42,component:004,79.473
+N50_setup-medium_sharing-medium_fault-moderate_seed42,component:005,101.43
+N50_setup-medium_sharing-medium_fault-moderate_seed42,component:006,101.8
+N50_setup-medium_sharing-medium_fault-moderate_seed42,component:007,103.281
+N50_setup-medium_sharing-medium_fault-moderate_seed42,component:008,89.921
+N50_setup-medium_sharing-medium_fault-moderate_seed42,component:009,115.917

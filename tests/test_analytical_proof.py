@@ -19,6 +19,8 @@ from __future__ import annotations
 import itertools
 import pytest
 
+from src.metrics import recall_at_budget, standard_time_budgets
+
 
 # ── Test suite definition (Section 4.3) ──────────────────────────
 
@@ -233,6 +235,30 @@ class TestCrossApproach:
         f2 = evaluate_sequence(TestApproach2.SEQ)["fault_30"]
         f3 = evaluate_sequence(TestApproach3.SEQ)["fault_30"]
         assert f3 / f2 > 2.0
+
+    @pytest.mark.parametrize(
+        "approach,expected",
+        [
+            (TestApproach1, [0.14, 0.40, 0.61]),
+            (TestApproach2, [0.26, 0.70, 0.86]),
+            (TestApproach3, [0.58, 0.84, 1.00]),
+        ],
+    )
+    def test_standard_25_50_75_budget_recall(self, approach, expected):
+        """All sequences are cut off at the same baseline (Approach 1) time budgets."""
+        result = evaluate_sequence(approach.SEQ)
+        baseline_makespan = evaluate_sequence(TestApproach1.SEQ)["makespan"]
+        budgets = standard_time_budgets(baseline_makespan)
+
+        recall = [
+            recall_at_budget(
+                result["costs"],
+                [TESTS[tid]["F"] for tid in approach.SEQ],
+                budget,
+            )
+            for budget in budgets.values()
+        ]
+        assert [round(value, 2) for value in recall] == expected
 
 
 # ── Exhaustive enumeration ───────────────────────────────────────

@@ -1,0 +1,11 @@
+suite_id,component_id,setup_time
+N50_setup-medium_sharing-medium_fault-skewed_seed42,component:000,128.214
+N50_setup-medium_sharing-medium_fault-skewed_seed42,component:001,98.272
+N50_setup-medium_sharing-medium_fault-skewed_seed42,component:002,99.547
+N50_setup-medium_sharing-medium_fault-skewed_seed42,component:003,98.897
+N50_setup-medium_sharing-medium_fault-skewed_seed42,component:004,119.649
+N50_setup-medium_sharing-medium_fault-skewed_seed42,component:005,133.046
+N50_setup-medium_sharing-medium_fault-skewed_seed42,component:006,99.198
+N50_setup-medium_sharing-medium_fault-skewed_seed42,component:007,99.706
+N50_setup-medium_sharing-medium_fault-skewed_seed42,component:008,111.392
+N50_setup-medium_sharing-medium_fault-skewed_seed42,component:009,102.419

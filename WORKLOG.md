@@ -4,6 +4,123 @@
 
 ---
 
+## 2026-11-30 | `[L1-Model]` `ISS-05` — Remove NLP Dependency
+- **What was done:**
+  - Added [`DEC-09`](./DECISIONS.md) to remove NLP from the implementation and thesis method.
+  - Added [`docs/nlp_dependency_scope.md`](./docs/nlp_dependency_scope.md) with exact Chapter 3/4 replacement wording and scope boundaries.
+  - Kept the implementation dependency-free of NLP: [`src/setup_mapping.py`](./src/setup_mapping.py) uses structured fields, regular expressions, and deterministic modulo partitioning.
+  - Updated [`TASKBOARD.md`](./TASKBOARD.md) to mark ISS-05 complete.
+- **Replacement scope:**
+  - Westermo uses `path` word tokens, `system`, and `parameters`.
+  - ABB uses numeric test-name modulo proxy clusters.
+  - Synthetic suites generate known component memberships directly.
+  - No proprietary Word/Excel document parsing is included in RQ1-RQ3 or the software requirements.
+- **Verification:** `.\.venv\Scripts\python.exe -m pytest tests/test_setup_mapping.py -v` → 8 passed, 0 failed.
+- **Next small loop:** `ALG-01` implement the cost model, metrics, and unit tests.
+
+---
+
+## 2026-11-30 | `[L1-Model]` `ISS-04` — Test-to-Test Blocking Dependency Scope
+- **What was done:**
+  - Added [`DEC-08`](./DECISIONS.md) to explicitly exclude test-to-test blocking and precedence constraints from the current research scope.
+  - Defined that all algorithms produce complete permutations, even if a historical execution outcome is fail/invalid/pass.
+  - Marked ISS-04 complete in [`TASKBOARD.md`](./TASKBOARD.md).
+- **Scope result:**
+  - The "if Test A fails, Test B and C are blocked" example is operational context from earlier thesis wording, not a required NSGA-II constraint.
+  - Static or failure-dependent blocking is deferred as future work requiring dependency data and constraint-aware permutation semantics.
+  - No current code or public dataset was changed because neither native dependencies nor a reproducible block/skip field is available.
+- **Verification:** Documentation consistency check: DEC-08, TASKBOARD, and WORKLOG agree on scope; no cost equations or metric implementations changed.
+- **Next small loop:** `ISS-05` remove or replace NLP dependency in Ch. 3 and Ch. 4.
+
+---
+
+## 2026-11-30 | `[L1-Model]` `ISS-03` — Full-Permutation vs. Time-Budget Scope
+- **What was done:**
+  - Added [`DEC-07`](./DECISIONS.md) to define TCP as producing/evaluating a complete permutation, with time budgets used only as post-prioritization cutoffs.
+  - Standardized 25%, 50%, and 75% cutoffs as fractions of the unoptimized/baseline full-suite makespan.
+  - Added [`src/metrics.py`](./src/metrics.py) with baseline-relative budget generation and full-step recall-at-budget calculation.
+  - Added full-permutation/budget scope text to [`docs/analytical_proof_sec4_3.md`](./docs/analytical_proof_sec4_3.md).
+  - Added 25/50/75% recall assertions to [`tests/test_analytical_proof.py`](./tests/test_analytical_proof.py) and focused metric edge tests in [`tests/test_metrics.py`](./tests/test_metrics.py).
+- **Scope result:**
+  - The 30-minute toy cutoff remains a concrete illustrative budget; it is not the algorithm scope.
+  - The three standard experimental budgets are 26.75, 53.50, and 80.25 minutes for the analytical example, derived from the Approach 1 makespan of 107 minutes.
+- **Verification:** `python -m pytest tests/test_metrics.py tests/test_analytical_proof.py -v` → 53 passed, 0 failed.
+- **Next small loop:** `ISS-04` decide test-to-test blocking dependencies.
+
+---
+
+## 2026-11-30 | `[L2-Data]` `DAT-04` — Parameterized Synthetic Testbed Generator
+- **What was done:**
+  - Added [`src/synthetic_generator.py`](./src/synthetic_generator.py) with a seeded `SyntheticConfig`, test/component generators, four-factor configuration values, and factorial iteration.
+  - Added [`experiments/generate_synthetic_testbeds.py`](./experiments/generate_synthetic_testbeds.py) to generate suite CSV pairs, a manifest, summaries, and a report.
+  - Added [`DEC-06`](./DECISIONS.md) defining synthetic setup ratios, sharing densities, fault-skew concentrations, suite sizes, and reproducibility conventions.
+  - Added [`tests/test_synthetic_generator.py`](./tests/test_synthetic_generator.py) covering suite invariants, seed reproducibility, fault normalization, factorial size, parameter validation, and positive costs.
+- **Observed output:**
+  - Default seed 42 produced 81 suites: 3 suite sizes × 3 setup ratios × 3 sharing densities × 3 fault skews.
+  - Generated [`data/synthetic/synthetic_manifest.csv`](./data/synthetic/synthetic_manifest.csv), [`synthetic_summary.json`](./data/synthetic/synthetic_summary.json), [`synthetic_testbed_report.md`](./data/synthetic/synthetic_testbed_report.md), and 162 suite-level CSV files.
+  - Each test has positive execution time and at least one component; normalized fault potential sums to 1; every suite contains at least one binary fault.
+- **Verification:** `python -m pytest tests/test_synthetic_generator.py tests/test_setup_mapping.py tests/test_analytical_proof.py -v` → 54 passed, 0 failed in `.venv`. `python experiments/generate_synthetic_testbeds.py` generated 81 suites successfully.
+- **Next small loop:** `ALG-01` implement cost model, metrics, and tests.
+
+---
+
+## 2026-11-30 | `[L2-Data]` `DAT-03` — Setup-Component Mapping for Public Benchmarks
+- **What was done:**
+  - Added [`src/setup_mapping.py`](./src/setup_mapping.py) for deterministic Westermo and ABB mappings plus low/medium/high setup scaling.
+  - Added [`experiments/build_setup_mappings.py`](./experiments/build_setup_mappings.py) to generate test-level mappings and [`data/processed/dat03_setup_component_mapping_report.md`](./data/processed/dat03_setup_component_mapping_report.md).
+  - Added [`DEC-05`](./DECISIONS.md) documenting the augmentation, proxy limitations, runtime units, and regime definitions.
+  - Added 7 focused unit tests in [`tests/test_setup_mapping.py`](./tests/test_setup_mapping.py).
+- **Observed mapping coverage:**
+  - Westermo: 354 actionable tests, 390 unique components, median 5 components/test.
+  - Westermo component mapping: unique `wordNNNN` path tokens plus `rig:<system>` and `parameter:<parameters>`.
+  - Paint Control: 89 tests mapped across 16 deterministic proxy clusters.
+  - IOF/ROL: 1,941 tests mapped across 16 deterministic proxy clusters.
+  - Low/medium/high component setup costs are 0.25x/1x/2x the benchmark median test runtime.
+- **Limitations:**
+  - Public source files contain no native component or setup-time fields.
+  - Westermo anonymized metadata is used as a defensible configuration proxy.
+  - ABB cluster assignment is explicitly synthetic and is not interpreted as inferred semantic robot subsystems.
+- **Verification:** `python -m pytest tests/test_setup_mapping.py tests/test_analytical_proof.py -v` → 49 passed, 0 failed. The mapping generator completed and wrote Westermo, Paint Control, IOF/ROL test-level CSV files.
+- **Next small loop:** `DAT-04` build the parameterized synthetic testbed generator.
+
+---
+
+## 2026-11-30 | `[L2-Data]` `DAT-02` - Download & Inspect ABB Robotics
+- **What was done:**
+  - Cloned `mregorova/RETECS` at commit `9980ab6035f7a961c56e3b33e202bf2c18d15e6f` and `AsmarMuqeet/BootQA` at commit `3569aebf5f0f240d49ef0e820fd9af8c2d27f26f3`.
+  - Added [`experiments/inspect_abb_retecs.py`](./experiments/inspect_abb_retecs.py) to inspect cycle, duration, verdict, test-history, and suite-size structure.
+  - Generated [`data/processed/abb_retecs_inspection_report.md`](./data/processed/abb_retecs_inspection_report.md).
+- **Key findings:**
+  - Paint Control: 25,594 rows, 89 unique test names, 25,594 unique execution IDs, 352 cycles, 4,956 failures (19.36%), median duration 25,736 dataset-native units, median suite size 76 tests, and 257 cycles with at least one failure.
+  - IOF/ROL: 32,260 rows, 1,941 unique test names, 32,260 unique execution IDs, 320 cycles, 9,289 failures (28.79%), median duration 57,046 dataset-native units, median suite size 24 tests, and 271 cycles with at least one failure.
+  - Both CSVs have no missing values or duplicate execution IDs.
+  - BootQA's derived test `time` and `rate` CSVs match the RETECS unique-test median duration and observed failure-rate aggregates.
+  - Neither dataset contains native component, rig, or setup-time fields; `Name` is only a numeric test identifier.
+- **Verification:** `python experiments/inspect_abb_retecs.py` completed and wrote the report successfully.
+- **Next small loop:** `DAT-03` design the transparent setup-component mapping for Westermo and ABB.
+
+---
+
+## 2026-11-30 | `[L2-Data]` `DAT-01` — Download & Inspect Westermo Test-Results-Dataset
+- **What was done:**
+  - Cloned `westermo/test-results-dataset` (CC BY 4.0) to `data/raw/westermo-test-results-dataset/`.
+  - Extracted `test-results.csv` (128 MB, tab-separated) from `test-results.zip`.
+  - Ran comprehensive Python inspection scripts covering schema, missing values, result distribution, test durations, session/cycle structure, path keyword analysis, and component-mapping potential.
+  - Created full inspection report at [`data/processed/westermo_inspection_report.md`](./data/processed/westermo_inspection_report.md).
+- **Key findings:**
+  - **1,063,915 rows × 14 columns**, 361 unique test cases, 9 test systems, 528 days of nightly testing.
+  - **Missing values:** Only `sduration` (0.82%); all test-level fields 100% complete.
+  - **Result distribution:** 92.6% pass, 4.9% fail, 2.2% invalid, 0.3% unmappable. **Actionable failure rate: 5.03%** (nightly: 3.88%).
+  - **Test durations:** Median 79s (mean 102s), range 1s–107,387s. P99 = 442s — outlier cap needed.
+  - **Nightly sessions:** 5,649 sessions; median suite size 143 tests (P25=116, P75=169); 70.8% contain ≥1 failure.
+  - **Path structure:** Space-separated anonymized keywords (`wordNNNN`), 2–7 words per path. **366 unique words** across 361 tests → natural mapping to setup components $A(T_i)$. 44 unique first-word groups act as protocol family clusters. Words shared by up to 39 tests provide rich component-reuse structure for the cost model.
+  - **Parameters:** 20 unique values; 85% of tests use `p0-2`; limited discriminative power as sub-components.
+  - **Component-mapping strategy for `DAT-03`:** `A(T_i) = {wordNNNN tokens in path(T_i)}`, `R(T_i) = oduration(T_i)`.
+- **Verification:** Two Python inspection scripts (`inspect_westermo.py`, `inspect_westermo_2.py`) executed successfully against the full 1M+ row CSV. All reported numbers directly observed from pandas output.
+- **Next small loop:** `DAT-02` (download & inspect ABB Robotics) or `DAT-03` (design setup-component mapping).
+
+---
+
 ## 2026-11-30 | `[L2-Data]` `DEC-04` — Lock Dataset Selection: Westermo (Primary) + ABB (Secondary) + Synthetic
 - **What was done:**
   - Evaluated 6 candidate TCP datasets (Westermo, ABB Paint Control/IOF/ROL, TCP-CI, SDC-Scissor, SIR/Defects4J) against 5 selection criteria: industrial/embedded origin, black-box observability, metadata for component mapping, TCP literature precedent, and public availability.
