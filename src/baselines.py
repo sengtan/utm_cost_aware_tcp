@@ -148,8 +148,8 @@ def setup_greedy(
                     setup_costs=setup_costs,
                     previous_components=previous,
                 ),
-                ids.index(test_id),
                 -fault_map[test_id],
+                ids.index(test_id),
             ),
         )
         selected = candidates[0]

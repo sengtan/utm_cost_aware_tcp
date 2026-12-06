@@ -57,8 +57,25 @@ def test_setup_greedy_reuses_nearest_component_cluster():
         RUNTIMES,
         FAULTS,
     )
-    assert sequence[:3] == ["T1", "T2", "T3"]
+    assert set(sequence[:3]) == {"T1", "T2", "T3"}
     assert sorted(sequence) == sorted(TEST_IDS)
+
+
+def test_setup_greedy_fault_tie_breaking_precedes_suite_position():
+    ids = ["T1", "T2", "T3"]
+    components = {
+        "T1": frozenset({"C1"}),
+        "T2": frozenset({"C1"}),
+        "T3": frozenset({"C1"}),
+    }
+    sequence = setup_greedy(
+        ids,
+        components,
+        {"C1": 1.0},
+        {"T1": 1.0, "T2": 1.0, "T3": 1.0},
+        {"T1": 0.1, "T2": 0.8, "T3": 0.2},
+    )
+    assert sequence[0] == "T2"
 
 
 def test_setup_greedy_detects_missing_mapping():

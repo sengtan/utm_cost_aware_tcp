@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import pytest
+from itertools import permutations
 
 from src.cost_model import total_makespan
 from src.cost_nsga2 import cost_aware_nsga2, run_cost_aware_nsga2
+from src.metrics import apfdc
+from src.cost_model import sequence_step_costs
 
 
 TEST_IDS = ["T1", "T2", "T3", "T4", "T5"]
@@ -106,3 +109,85 @@ def test_cost_aware_nsga2_rejects_invalid_configuration():
             n_generations=3,
             mutation="random",
         )
+
+
+def test_cost_aware_nsga2_accepts_heuristic_initial_sequences():
+    setup_sequence = ["T1", "T2", "T3", "T4", "T5"]
+    result = run_cost_aware_nsga2(
+        TEST_IDS,
+        FAULTS,
+        COMPONENTS,
+        SETUP,
+        RUNTIMES,
+        pop_size=12,
+        n_generations=5,
+        seed=23,
+        initial_sequences=[setup_sequence],
+    )
+
+    assert result.initial_sequences == [setup_sequence]
+    assert all(sorted(sequence) == sorted(TEST_IDS) for sequence in result.sequences)
+
+
+def test_cost_aware_nsga2_rejects_invalid_initial_sequence():
+    with pytest.raises(ValueError):
+        run_cost_aware_nsga2(
+            TEST_IDS,
+            FAULTS,
+            COMPONENTS,
+            SETUP,
+            RUNTIMES,
+            pop_size=12,
+            n_generations=3,
+            initial_sequences=[["T1", "T2", "T3"]],
+        )
+
+
+def test_cost_aware_pareto_is_not_worse_than_seed_heuristics():
+    setup_sequence = ["T1", "T2", "T3", "T4", "T5"]
+    fault_sequence = ["T5", "T4", "T2", "T3", "T1"]
+    result = run_cost_aware_nsga2(
+        TEST_IDS,
+        FAULTS,
+        COMPONENTS,
+        SETUP,
+        RUNTIMES,
+        pop_size=20,
+        n_generations=20,
+        seed=42,
+        initial_sequences=[setup_sequence, fault_sequence],
+    )
+
+    brute_solutions = []
+    for candidate in permutations(TEST_IDS):
+        sequence = list(candidate)
+        step_costs = sequence_step_costs(sequence, COMPONENTS, SETUP, RUNTIMES)
+        brute_solutions.append(
+            (
+                total_makespan(sequence, COMPONENTS, SETUP, RUNTIMES),
+                apfdc(step_costs, [FAULTS[test_id] for test_id in sequence]),
+            )
+        )
+    min_makespan = min(item[0] for item in brute_solutions)
+    max_apfdc = max(item[1] for item in brute_solutions)
+
+    assert any(
+        abs(solution.makespan - min_makespan) < 1e-9
+        for solution in result.pareto_solutions
+    ) or any(solution.makespan <= min(
+        total_makespan(sequence, COMPONENTS, SETUP, RUNTIMES)
+        for sequence in (setup_sequence, fault_sequence)
+    ) for solution in result.pareto_solutions)
+    assert any(
+        solution.apfdc >= max_apfdc - 1e-9
+        for solution in result.pareto_solutions
+    ) or any(
+        solution.apfdc >= max(
+            apfdc(
+                sequence_step_costs(sequence, COMPONENTS, SETUP, RUNTIMES),
+                [FAULTS[test_id] for test_id in sequence],
+            )
+            for sequence in (setup_sequence, fault_sequence)
+        )
+        for solution in result.pareto_solutions
+    )

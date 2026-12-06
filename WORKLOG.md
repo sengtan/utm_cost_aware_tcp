@@ -4,6 +4,28 @@
 
 ---
 
+## 2026-12-06 | `[L2-Data]` `DAT-06` - Westermo DEC-11 Session Pipeline
+- **What was done:**
+  - Added [`src/westermo_pipeline.py`](./src/westermo_pipeline.py) to load the Westermo source, retain `result == 3` for rig capability profiling, filter target suites to nightly (`sessiontype == 'N'`) main (`rel == 'M'`) valid runs, and deduplicate by `(tid, parameters)` while keeping the final valid `ostarted` run.
+  - Added derived `sys_profile` from unmappable `result == 3` records and `cfg_signature` from `wordNNNN` path tokens plus parameter prefixes.
+  - Added prior-only fault potential and baseline runtime estimation from same-session-rig actionable history, plus suite-normalized component-switch setup costs for 0.2x, 1.0x, and 5.0x regimes.
+  - Added [`experiments/build_westermo_dat06_pipeline.py`](./experiments/build_westermo_dat06_pipeline.py) and [`tests/test_westermo_pipeline.py`](./tests/test_westermo_pipeline.py).
+- **Observed artifact output:**
+  - Final 183-day window produced 40 eligible session suites across 8 rigs (five evenly spaced where available).
+  - Wrote `session_manifest.csv`, `session_suites.csv`, `sys_profile.csv`, and `dat06_pipeline_report.md` under `data/processed/westermo_dat06/`.
+- **Verification:** Focused pipeline/rolling tests passed: **10 passed, 0 failed**. Real pipeline build completed successfully.
+- **Next small loop:** `EXP-04` rerun revised multi-session experiments and statistical analysis under `DEC-11`.
+
+## 2026-12-06 | `[L3-Algo]` `ALG-04` - Fix Cost-Aware NSGA-II RNG, Mutation & Seeding
+- **What was done:**
+  - Updated [`src/cost_nsga2.py`](./src/cost_nsga2.py) so crossover and mutation use persistent seeded RNG state across generations instead of recreating `default_rng(seed)` inside each `_do()` call.
+  - Changed the cost-aware mutation operator to apply mutation probability per gene rather than once per individual. Explicit and default mutation probabilities remain validated as probabilities.
+  - Added `initial_sequences` support to [`run_cost_aware_nsga2`](./src/cost_nsga2.py), validating complete unique permutations and injecting them into the initial population (filled to `pop_size` with seeded random permutations).
+  - Fixed [`setup_greedy`](./src/baselines.py) tie-breaking to descending fault potential before original suite position.
+  - Added focused tests for heuristic seeding, invalid initial permutations, Pareto outcomes versus seeded heuristics, and setup-greedy tie behavior.
+- **Verification:** Full `pytest` suite passed: **127 passed, 0 failed, 13 matplotlib-related warnings**.
+- **Next small loop:** `EXP-04` re-run revised experiments with the corrected optimizer and DEC-11 session/protocol settings.
+
 ## 2026-12-06 | `[L1-Model]`/`[L3-Algo]` `DEC-11` - Experiment Audit & Revised Westermo Protocol
 - **What was audited:**
   - Reviewed [`src/cost_nsga2.py`](./src/cost_nsga2.py), [`src/baselines.py`](./src/baselines.py), [`src/setup_mapping.py`](./src/setup_mapping.py), [`experiments/run_exp01.py`](./experiments/run_exp01.py), [`experiments/run_westermo_rolling.py`](./experiments/run_westermo_rolling.py), and saved results under [`results/`](./results/).

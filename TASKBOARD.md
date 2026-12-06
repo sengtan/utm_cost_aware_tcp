@@ -6,16 +6,6 @@
 ---
 
 ## In Progress
-- [ ] **`ALG-04` `[L3-Algo]` Fix optimizer & baseline bugs before redoing experiments (`DEC-11`)**
-  - Fix RNG reset inside `_do()` in `src/cost_nsga2.py` (lines 254 & 274) and per-gene vs per-individual mutation semantics; add optional heuristic seeding (`unoptimized`, `setup-greedy`, `fault-greedy`) and scale search budget (`pop_size` / `n_generations`).
-  - Fix `setup_greedy` tie-breaking in `src/baselines.py` line 151 (`-fault_map[test_id]` before `ids.index(test_id)` to match docstring).
-  - Verify convergence & non-dominance vs `setup-greedy` / `fault-greedy` with `pytest` unit tests.
-
-- [ ] **`DAT-06` `[L2-Data]` Build Westermo `N` + `rel=M` session pipeline with `sys_profile` & `cfg_signature` (`DEC-11`)**
-  - Scope to `sessiontype == 'N'`, `rel == 'M'`, per `(system, jid)` session; track `result == 3` before filtering to valid `{0, 1}` runs; deduplicate unique tests per session by taking the final valid run (verify `tid` vs `(tid, parameters)` handling).
-  - Derive **`sys_profile`** (hardware topology & capability profile per `system` from `result == 3` + `path`/`parameters` prefixes) and **`cfg_signature`** (functional/config signature clustering from `path` hierarchy + `parameters`).
-  - Split chronologically across the 546-day dataset (`1970-02-01`–`1971-08-02`): derive prior fault potential and baseline `oduration` (`result in {0, 1}`) from earlier history; evaluate on the recent evaluation window (final ~6–12 months).
-
 ---
 
 ## Ready Next (Small Loops)
@@ -62,6 +52,15 @@
 ---
 
 ## Done
+- [x] **`DAT-06` `[L2-Data]` Build Westermo `N` + `rel=M` session pipeline with `sys_profile` & `cfg_signature` (`DEC-11`)**
+  - Added `src/westermo_pipeline.py` and `experiments/build_westermo_dat06_pipeline.py` for valid-result filtering, `(tid, parameters)` final-run deduplication, chronological prior-only fault/duration features, `sys_profile`, `cfg_signature`, and suite-level 0.2x/1.0x/5.0x setup normalization.
+  - Built 40 recent-session suites across 8 rigs from the final 183-day window, with 5 evenly spaced eligible sessions per rig where available.
+  - Artifacts: `data/processed/westermo_dat06/session_manifest.csv`, `session_suites.csv`, `sys_profile.csv`, and `dat06_pipeline_report.md`.
+- [x] **`ALG-04` `[L3-Algo]` Fix optimizer & baseline bugs before redoing experiments (`DEC-11`)**
+  - Replaced reset RNG instances inside `_do()` with persistent per-crossover/per-mutation RNG state; changed mutation probability to per-gene semantics.
+  - Added optional complete-permutation heuristic seeding through `initial_sequences`, with validation and a seeded random fill to the configured population size.
+  - Fixed `setup_greedy` tie-breaking to order by fault potential before original suite position.
+  - Added focused heuristic-seeding, invalid-seeding, Pareto, and tie-breaking tests.
 - [x] **`DAT-05` `[L2-Data]` Replace pooled Westermo primary evaluation with rolling session-level evaluation**
   - Accepted `DEC-10`; implemented chronological `(jid, system)` evaluation using prior-only same-rig/release history. Preserved pooled outputs as an exploratory baseline.
   - Evaluated 45 sessions across 9 rigs (8,857 outcome instances), wrote 15,230 EXP-01 rows, and ran EXP-02 over 135 session/regime suites. Reports and raw outputs are in `results/westermo_rolling/`.
