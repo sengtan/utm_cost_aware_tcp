@@ -4,6 +4,138 @@
 
 ---
 
+## 2026-12-06 | `[L1-Model]`/`[L3-Algo]` `DEC-11` - Experiment Audit & Revised Westermo Protocol
+- **What was audited:**
+  - Reviewed [`src/cost_nsga2.py`](./src/cost_nsga2.py), [`src/baselines.py`](./src/baselines.py), [`src/setup_mapping.py`](./src/setup_mapping.py), [`experiments/run_exp01.py`](./experiments/run_exp01.py), [`experiments/run_westermo_rolling.py`](./experiments/run_westermo_rolling.py), and saved results under [`results/`](./results/).
+  - **Bugs & modeling mismatches identified:**
+    1. `src/cost_nsga2.py` lines 254 and 274 re-initialize `rng = np.random.default_rng(seed)` inside `_do()` on every generation, freezing crossover/mutation choices, while `mutation_prob = 1/N` acts per individual rather than per gene. Combined with `pop_size=20, n_generations=20` and unseeded random initialization, `cost-aware-nsga2` was dominated by `setup-greedy` on ABB suites and worse than `unoptimized` on `westermo_rolling` makespan (`1.1232`–`1.3606`).
+    2. `src/baselines.py` `setup_greedy` line 151 places `ids.index(test_id)` before `-fault_map[test_id]`, contradicting its docstring.
+    3. ABB `Name % 16` proxy clusters had only `3.0%` (Paint Control) and `5.1%` (IOF/ROL) consecutive cluster reuse in real `Cycle` `Id` order, versus `61.5%` and `51.2%` for `Name // 100`.
+    4. Per-component `0.25x / 1.0x / 2.0x` setup scaling drifted suite-level setup/execution ratios to `0.40x / 1.60x / 3.21x` (Westermo pooled) and up to `17.94x` ($N=200$ dense synthetic).
+    5. In `results/westermo_rolling/target_sessions.csv`, `9` of `45` sampled sessions had `target_failures == 0`.
+  - **Observed Westermo `N` + `rel='M'` dataset facts (`data/raw/westermo-test-results-dataset/data/test-results.csv`):**
+    - Full span: `546` days (`1970-02-01` to `1971-08-02`).
+    - `sessiontype == 'N'` & `rel == 'M'`: `487,510` rows across `2,874` `(system, jid)` sessions (`0`: `442,031`, `1`: `30,416`, `2`: `14,112`, `3`: `951`).
+    - Valid `{0, 1}` rows: `472,447` (median `oduration = 79.0 s`), containing `365,246` unique `(system, jid, tid)` and `471,813` unique `(system, jid, tid, parameters)` entries; `2,076` sessions have $\ge 50$ unique `tid`s and $\ge 1$ failure across all 9 systems.
+- **Documentation & plan updates:**
+  - Recorded `DEC-11` in [`DECISIONS.md`](./DECISIONS.md), updated Section 6 in [`AGENTS.md`](./AGENTS.md), added `ALG-04`, `DAT-06`, and `EXP-04` while marking `THS-02F` blocked in [`TASKBOARD.md`](./TASKBOARD.md), and added a `DEC-11` notice and updated instructions in [`docs/thesis_task_instructions.md`](./docs/thesis_task_instructions.md).
+- **Verification:** Read-only dataset/code inspections only; no source code or experiment CSVs modified.
+
+## 2026-12-06 | `[L2-Data]` `DAT-05` - Westermo Chronological Session Evaluation
+- **What was done:**
+  - Added [`experiments/run_westermo_rolling.py`](./experiments/run_westermo_rolling.py) to evaluate nightly `(jid, system)` sessions with past-only ranking history. Each `oid` remains a separate outcome instance, preserving repeated tests and parameter variants.
+  - Kept the pooled test-ID results as an exploratory baseline and documented the new protocol in `DECISIONS.md` (`DEC-10`) and the Westermo data reports.
+  - Added [`experiments/compare_westermo_rolling.py`](./experiments/compare_westermo_rolling.py) for descriptive comparison, with explicit caveats about different suite definitions and failure labels.
+- **Observed experiment output:**
+  - Sampled 45 sessions (5 per each of 9 rigs), totaling 8,857 outcome instances: 8,041 passing, 472 failing, 215 invalid, and 129 unmappable.
+  - Past-history coverage was 94.4% exact configuration, 0.3% same-test fallback, and 5.4% rig/release fallback.
+  - EXP-01 wrote 15,230 rows across 135 session/regime suites in [`results/westermo_rolling/`](./results/westermo_rolling/); the run took 1,064.9 seconds with seeds 42–51, population 20, and 20 generations.
+  - EXP-02 produced 3,375 statistical comparisons. Cost-aware NSGA-II had higher-than-baseline median normalized makespan in all three setup regimes (1.106 low, 1.252 medium, 1.327 high), including after selecting each seed's best realized-makespan Pareto candidate. This is not evidence of improvement on makespan for this sample.
+  - The pooled/rolling comparison is descriptive only: pooled and rolling evaluations use different test instances, runtime summaries, and failure measures. Fixed deterministic-baseline comparisons also use one observation per suite.
+- **Verification:** Full `pytest` suite passed (123 passed, 0 failed, 13 warnings). Comparison report refreshed with 18 rows.
+
+## 2026-12-06 | `[L4-Thesis]` `THS-02` - Manuscript Audit, MQF 7 Gap Check & Task Plan
+- **What was done:**
+  - Inspected [`thesis/Cost-Aware-Test-Case-Prioritization-for-Hardware-Dependent-Systems-Optimizing-Testing-Efficiency-through-Setup-Time-Modeling.docx`](./thesis/Cost-Aware-Test-Case-Prioritization-for-Hardware-Dependent-Systems-Optimizing-Testing-Efficiency-through-Setup-Time-Modeling.docx), [`thesis/MECS Dissertation Proposal Form - Tan Seng Hooi.docx`](./thesis/MECS%20Dissertation%20Proposal%20Form%20-%20Tan%20Seng%20Hooi.docx), and [`thesis/UTM-Thesis-Template-v5-2026-Reference.dotx`](./thesis/UTM-Thesis-Template-v5-2026-Reference.dotx) against `DEC-01`–`DEC-09`, `EXP-01`–`EXP-03`, and the UTM ODL 2025 MQF 7 contribution rubric.
+  - Created [`docs/thesis_task_instructions.md`](./docs/thesis_task_instructions.md) containing self-contained task briefs (`THS-02A` through `THS-02G`, `THS-03`) for Dec 6–20 execution by smaller/cheaper models.
+  - Updated [`TASKBOARD.md`](./TASKBOARD.md) to break down `THS-02` into dated deliverables for the Dec 13 draft and Dec 20 final milestones.
+- **Audit findings:**
+  - Identified template demo headings (`1.5 Captions`, `1.6 Quotation`, `1.7 Equation`), outdated hearing-aid/Excel/CR/NLP sections in Chapters 3–4, flawed `Table 3` in old `4.3`, and missing `3.2 Tools and Platforms` and `4.3 Result and Discussion` content.
+  - Mapped MQF 7 readiness: novelty in application/model/comparative benchmarking is satisfied by implemented code + `EXP-01`–`EXP-03`; main manuscript gaps are transferring `DECISIONS.md` justifications into Chapter 3 and adding critical reflection in `4.3` on `pop=20, gen=20` convergence trade-offs (`APFDc` vs. makespan).
+- **Verification:** Documentation and planning update only; no source code or experiment outputs modified.
+
+## 2026-12-02 | `[L3-Algo]` `EXP-03` - Synthetic Factor Sensitivity
+- **What was done:**
+  - Ran all 81 generated suites with 10 optimizer seeds (42-51), population 20, and 20 generations, covering the 3 suite sizes × 3 setup ratios × 3 sharing levels × 3 fault patterns.
+  - Added [`experiments/analyze_synthetic_sensitivity.py`](./experiments/analyze_synthetic_sensitivity.py) to aggregate results by each factor level, normalize makespan against the unoptimized order, and report factor means and standard deviations for all six approaches.
+  - Added [`tests/test_synthetic_sensitivity.py`](./tests/test_synthetic_sensitivity.py); clarified in [`data/synthetic/synthetic_testbed_report.md`](./data/synthetic/synthetic_testbed_report.md) that EXP-01/EXP-03 metrics use continuous fault-potential weights, not the generated binary fault mask.
+- **Observed output:**
+  - EXP-01 wrote 8,325 result rows to [`results/exp01_synthetic_full/exp01_raw_results.csv`](./results/exp01_synthetic_full/exp01_raw_results.csv).
+  - Cost-aware NSGA-II mean makespan savings by suite size were 13.66% (50 tests), 8.43% (100), and 4.40% (200).
+  - By setup ratio, mean savings were 5.14% (low), 9.63% (medium), and 11.73% (high).
+  - By sharing level, mean savings were 7.58% (sparse), 9.24% (medium), and 9.68% (dense).
+  - By fault pattern, mean APFDc was 0.544 (balanced), 0.598 (moderate), and 0.699 (skewed).
+  - Summary report, CSV, and plot are in [`results/synthetic_sensitivity/`](./results/synthetic_sensitivity/).
+- **Interpretation boundary:** The generated suites used generator seed 42. The 10 seeds vary optimizer randomness only; results show factor sensitivity under these generated assumptions, not measured industrial behavior.
+- **Verification:** Full `pytest` suite passed (115 passed, 0 failed, 13 matplotlib warnings).
+
+## 2026-11-30 | `[L3-Algo]` `EXP-02` - Statistical Significance and Effect Sizes
+- **What was done:**
+  - Added [`src/statistics.py`](./src/statistics.py) with two-sided paired Wilcoxon signed-rank tests, independent Mann-Whitney U tests, Vargha-Delaney $\hat{A}_{12}$, and Holm p-value adjustment.
+  - Added [`experiments/run_exp02.py`](./experiments/run_exp02.py) to reduce each cost-aware Pareto front per seed to minimum makespan or maximum detection metric, match seed observations for stochastic baselines, and compare deterministic baselines independently.
+  - Added [`tests/test_exp02_runner.py`](./tests/test_exp02_runner.py) for A12 direction, Wilcoxon/Holm edge behavior, Pareto seed reduction, paired/stochastic comparisons, and fixed-baseline comparisons.
+- **Results:**
+  - Generated [`results/exp02/exp02_statistical_tests.csv`](./results/exp02/exp02_statistical_tests.csv), [`results/exp02/exp02_summary.csv`](./results/exp02/exp02_summary.csv), and [`results/exp02/exp02_report.md`](./results/exp02/exp02_report.md).
+  - Produced 900 suite-level comparisons across 36 suites, 5 baselines, and 5 metrics.
+  - Random baseline comparisons: makespan/APFDc/Recall median paired p-values and Holm p-values were $0.001953125$ and $0.009765625$, with median $\hat{A}_{12}=1.0$ across all five metrics.
+  - Cost-unaware NSGA-II comparisons: median makespan/APFDc $\hat{A}_{12}$ was $1.0$ and $0.02$ respectively; makespan differences were significant in all 36 suites, and APFDc differences were significant in 30 suites after Holm correction.
+- **Verification:** Focused EXP-02 tests passed (4/4); full `pytest` suite passed (113 passed, 0 failed, 13 matplotlib warnings).
+- **Next small loop:** `THS-03` draft Chapters 4.4 and 5 using the EXP-01/EXP-02 evidence tables.
+
+## 2026-11-30 | `[L3-Algo]` `EXP-01` - Multi-Seed Public and Synthetic Experiments
+- **What was done:**
+  - Added [`experiments/run_exp01.py`](./experiments/run_exp01.py) to run unoptimized, fault-greedy, setup-greedy, random, cost-unaware NSGA-II, and cost-aware NSGA-II candidates across public and synthetic suites.
+  - Added raw, seed-summary, aggregate-summary, and distribution-plot outputs for public and synthetic experiment matrices.
+  - Added [`tests/test_exp01_runner.py`](./tests/test_exp01_runner.py) for synthetic/public loaders and required experiment metrics.
+- **Experiment matrix:**
+  - Public: Westermo, Paint Control, and IOF/ROL × low/medium/high setup regimes × 10 seeds (seed 42–51), population 20, 20 generations.
+  - Synthetic: 27 N=50 suites covering the full setup-ratio × sharing-density × fault-skew factorial × 10 seeds (seed 42–51), population 20, 20 generations.
+  - Public matrix produced 857 raw result rows in [`results/exp01_public/`](./results/exp01_public/).
+  - Synthetic matrix produced 2,756 raw result rows in [`results/exp01_synthetic/`](./results/exp01_synthetic/).
+- **Verification:** Full `pytest` suite passed: 109 passed, 0 failed, 13 matplotlib deprecation warnings.
+- **Bounded smoke verification:** One synthetic suite produced 9 result rows; all three public benchmark families plus low/medium/high regimes produced 88 result rows in the public smoke run.
+- **Next small loop:** `EXP-02` run statistical significance and effect-size tests over the EXP-01 seed results.
+
+## 2026-11-30 | `[L3-Algo]` `ALG-03` - Cost-Aware NSGA-II
+- **What was done:**
+  - Added [`src/cost_nsga2.py`](./src/cost_nsga2.py) with seeded permutation encoding, OX and PMX crossover implementations, swap and inversion mutation, complete-permutation repair, sequence-dependent makespan minimization, negative-APFDc minimization (APFDc maximization), Pareto solutions, and runtime metadata.
+  - Added [`tests/test_cost_nsga2.py`](./tests/test_cost_nsga2.py) covering all crossover/mutation combinations, complete unique permutations, reproducibility, objective metadata, and invalid operator selection.
+- **Verification:** `.\.venv\Scripts\python.exe -m pytest -v` -> 106 passed, 0 failed, 13 warnings.
+- **Runtime check:** $N=100$, population 50, 100 generations, seed 42 completed in 2.613 seconds and returned 9 Pareto solutions.
+- **Next small loop:** `EXP-01` run multi-seed public-benchmark and synthetic experiments.
+
+## 2026-11-30 | `[L3-Algo]` `ALG-02` - Baseline Prioritizers
+- **What was done:**
+  - Added [`src/baselines.py`](./src/baselines.py) with seeded complete-random permutations, descending fault-potential greedy ordering, and nearest-incremental-setup greedy ordering.
+  - Added a standard cost-unaware permutation NSGA-II baseline using pymoo with OX crossover, inversion mutation, permutation repair, fixed per-test setup cost, runtime objective, and APFDc objective.
+  - Added [`tests/test_baselines.py`](./tests/test_baselines.py) covering seeded reproducibility, complete permutations, greedy tie behavior, mapping/negative-cost errors, and NSGA-II result validity.
+- **Verification:** `.\.venv\Scripts\python.exe -m pytest -v` -> 99 passed, 0 failed, 13 warnings.
+- **Next small loop:** `ALG-03` implement the cost-aware NSGA-II permutation algorithm.
+
+## 2026-11-30 | `[L3-Algo]` `ALG-01` — Cost Model and TCP Metrics
+- **What was done:**
+  - Added [`src/cost_model.py`](./src/cost_model.py) implementing Eq. (4.1)-(4.3): standalone/transition setup costs, per-test step costs, complete-permutation step costs, and total makespan.
+  - Extended [`src/metrics.py`](./src/metrics.py) with standard APFD, cost-cognizant APFDc, absolute `Faults@Budget`, normalized `Recall@Budget`, and standard 25/50/75% baseline-relative budget helpers.
+  - Added [`tests/test_cost_model.py`](./tests/test_cost_model.py) and expanded [`tests/test_metrics.py`](./tests/test_metrics.py) for 0-fault, 1-test, identical/disjoint/superset/subset component, mismatch, negative-value, empty-sequence, and budget edge cases.
+- **Verification:** `.\.venv\Scripts\python.exe -m pytest tests/test_cost_model.py tests/test_metrics.py tests/test_analytical_proof.py -v` → 74 passed, 0 failed.
+- **Next small loop:** `ALG-02` implement baseline prioritizers.
+
+## 2026-11-30 | Dataset Documentation — Add Direct Westermo Link
+- **What was done:**
+  - Added the direct Westermo Test Results Dataset URL to the project [`README.md`](./README.md), [`data/raw/README.md`](./data/raw/README.md), and the local upstream [`data/raw/westermo-test-results-dataset/README.md`](./data/raw/westermo-test-results-dataset/README.md).
+  - Recorded the cloned Westermo commit `31ca0ab802fd2eecf3455c6622c2c18f5b3fe775` in the raw data provenance README.
+- **Verification:** Confirmed the repository remote and commit with `git remote get-url origin` and `git rev-parse HEAD` inside `data/raw/westermo-test-results-dataset/`.
+- **Next small loop:** No thesis implementation change; continue from `ALG-01`.
+
+## 2026-11-30 | `[L4-Thesis]` `THS-01` — Thesis Source Inventory
+- **What was done:**
+  - Added [`docs/thesis_document_inventory.md`](./docs/thesis_document_inventory.md) documenting the role of the initial dissertation draft, proposal form, and UTM reference template.
+  - Updated [`AGENTS.md`](./AGENTS.md) to include [`thesis/`](./thesis/) in the workspace map.
+  - Updated [`TASKBOARD.md`](./TASKBOARD.md) to place Chapter 1-4 completion under `THS-02` and keep `THS-02` in progress.
+- **Document findings:**
+  - The initial dissertation is a five-chapter draft with 756 paragraphs and 21 tables. It provides the main manuscript narrative and analytical proof, but contains earlier proprietary/NLP scope assumptions.
+  - The proposal form records the dissertation title, title/aim/objectives, scope, and intended NSGA-II/Python/NLP strategy. NLP is historical and is removed by `DEC-09`.
+  - The UTM `.dotx` template defines the five-chapter structure, front matter, formatting conventions, references, and appendix sections.
+- **Chapter baseline:**
+  - Chapter 1: partial draft.
+  - Chapter 2: partial draft.
+  - Chapter 3: partial methodology; needs final public/synthetic experiment protocol.
+  - Chapter 4: analytical section exists; implementation and empirical results are incomplete.
+  - Chapter 5: placeholder-level; deferred until RQ1-RQ3 evidence exists.
+  - Estimated Chapter 1-4 manuscript progress: approximately 35-40%.
+- **Verification:** Source inventory generated by inspecting the Word/DOTX ZIP XML structure. No thesis body text was changed.
+- **Next small loop:** `ALG-01`, implementing and testing the cost model and metrics required to populate Chapter 4.
+
 ## 2026-11-30 | `[L1-Model]` `ISS-05` — Remove NLP Dependency
 - **What was done:**
   - Added [`DEC-09`](./DECISIONS.md) to remove NLP from the implementation and thesis method.

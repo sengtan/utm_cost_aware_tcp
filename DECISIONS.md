@@ -173,3 +173,39 @@ The following criteria guided benchmark selection:
   4. Historical execution duration and verdict fields remain the only empirical test-level inputs; no source-code coverage or text-extraction model is required.
 - **NLP boundary:** NLP may be mentioned only as an explicitly rejected or future-work alternative. It is not a Chapter 3 software component, Chapter 4 data-preparation step, dependency, or experimental variable in this dissertation.
 - **Consequences:** Chapter 3 remains lean, Chapter 4 can describe a reproducible structured-data pipeline, and thesis limitations can distinguish real metadata-derived mapping (Westermo), proxy augmentation (ABB), and known-ground-truth simulation (synthetic). Replacing NLP with deterministic mapping prevents proprietary-document preprocessing from becoming an unstated prerequisite for replication.
+
+---
+
+## DEC-10: Rolling-Origin, Session-Level Westermo Evaluation
+- **Date:** 2026-12-06
+- **Status:** Accepted
+- **Context:** The original Westermo setup mapping collapsed the full execution history by `tid`, then retained the first observed rig and parameter values. In the raw data, 347 of 361 `tid` values occur on multiple rigs and 227 have multiple parameter values, so that table is not a recorded nightly suite and can mix future outcomes into ranking inputs.
+- **Decision:** Make a chronological, session-level Westermo evaluation the primary Westermo result:
+  1. **Evaluation unit:** One nightly session identified by `(jid, system)`. Each `oid` is a schedulable execution instance, preserving repeated `tid` values with distinct parameter configurations. Sample five eligible sessions per rig at evenly spaced chronological positions; eligibility requires at least 50 recorded outcomes and at least one earlier completed actionable nightly outcome for the same rig and release.
+  2. **Ranking inputs:** Use only actionable (`result` 0 or 1) nightly outcomes that completed strictly before the target session start, on the same rig and release. Estimate failure rate and median runtime hierarchically: exact `(tid, parameters)`, then `tid` across parameters, then rig/release history. Neither target outcomes nor later outcomes contribute to predictors.
+  3. **Target evaluation:** Preserve all recorded outcomes in the selected session and their recorded order as the unoptimized baseline. Use the target `oduration` for realized sequence costs; only `result == 1` is a detected failing test, while invalid/unmappable outcomes remain in the sequence and are not counted as failures. The data has no distinct fault identities.
+  4. **Setup assumptions:** Rebuild components from each outcome's own `path`, `system`, and `parameters`. Low/medium/high component setup cost remains 0.25/1/2 times the median runtime of preceding actionable outcomes for that same rig/release; it is a modeled sensitivity parameter, not a measured Westermo setup duration.
+  5. **Optimization protocol:** Run the existing six approaches for each selected session and setup regime with ten seeds (42–51), population 20, and 20 generations for both NSGA-II variants. Both use OX crossover ($p=0.9$) and inversion mutation ($p=1/N$); per-run algorithm runtime and operator settings are written to the raw output.
+  6. **Legacy baseline:** Retain the original pooled test-ID mapping and experiment outputs unchanged as a separately labeled exploratory comparison; do not describe them as measurements from a real nightly suite.
+- **Consequences:** The rolling evaluation aligns the benchmark unit with Westermo's recorded sessions and prevents target/future outcome leakage. The five-session-per-rig sample is reproducible but not a census of all nightly sessions; broader claims require expanding the sample. Results measure failing-test detection, not distinct-fault detection.
+
+---
+
+## DEC-11: Revised Westermo-Primary Experimental Protocol, Feature Derivation & Setup Regimes
+- **Date:** 2026-12-06
+- **Status:** Accepted (Supersedes `DEC-05` / `DEC-10` parameters for redo experiments)
+- **Context:** Audit of `EXP-01`–`EXP-03` and `westermo_rolling` revealed four issues requiring an experiment redo:
+  1. `src/cost_nsga2.py` re-initialized `np.random.default_rng(seed)` inside `_do()` on every generation (freezing crossover/mutation choices) and used `pop_size=20, n_generations=20` from unseeded random starts, causing `cost-aware-nsga2` to be dominated by `setup-greedy` and worse than the recorded Westermo sequence on makespan.
+  2. `src/baselines.py` `setup_greedy` placed `ids.index` before `-fault_map` in tie-breaking (ignoring fault potential on ties).
+  3. Pooled evaluations (`exp01_public`) sorted by `tid`/`Name` and leaked future verdicts; ABB `Name % 16` scrambled real cycle locality (`3–5%` consecutive reuse vs `51–62%` for `Name // 100`).
+  4. Per-component setup scaling (`0.25x / 1.0x / 2.0x`) multiplied by component count caused suite-level setup/execution ratios to drift up to `3.21x` (Westermo) and `17.94x` (dense synthetic).
+- **Decision:** Redo the primary empirical evaluation centered on **Westermo** with real recorded sequences and derived configuration features:
+  1. **Primary Evaluation Scope (`Westermo`):** Evaluate per `(system, jid)` session using **nightly tests only (`sessiontype == 'N'`)** on the **main branch (`rel == 'M'`)**, bound strictly to each physical system's valid/mappable subset (`result in {0, 1}`, excluding `result == 3` unmappable and `result == 2` invalid).
+  2. **Unique Tests per Session:** Keep only unique tests per session by taking the **final run with valid `{0, 1}` result** (filtering out retries/non-SUT failures). *(Implementation note: verify `tid` vs `(tid, parameters)` deduplication explicitly during data prep; `N & rel=M` valid rows contain `472,447` rows, `365,246` unique `(system, jid, tid)`, and `471,813` unique `(system, jid, tid, parameters)`.)*
+  3. **Temporal Split & Baseline Inputs:** Use **recent sessions** for evaluation (noting the full Westermo log spans **546 days / ~1.5 years**, `1970-02-01` to `1971-08-02`, so evaluate over the final ~6–12 months after an earlier warm-up window) and derive fault potential and baseline execution duration (`oduration` filtered for `result in {0, 1}`) strictly from **earlier historical data**.
+  4. **Derived Westermo Hardware & Config Features:**
+     - **Hardware Topology & Capability Profile (`sys_profile`):** Group executions by `system` (`system11`–`system96`); infer relative hardware capability constraints from `result == 3` (unmappable) records and `path`/`parameters` prefixes (e.g., serial port, topology size, protocol/firewall features).
+     - **Test Functional & Configuration Signature (`cfg_signature`):** Parse `path` hierarchy (`wordNNNN` module/protocol/feature tokens) and `parameters` strings to cluster tests requiring similar device roles, port states, or protocol/interface configurations.
+  5. **Setup-to-Execution Cost Regimes:** Evaluate across **low (`0.2x`), mid (`1.0x`), and high (`5.0x`)** reconfiguration-to-execution cost ratios relative to test execution time (normalized per configuration switch so suite-level overhead matches the target regime).
+  6. **Optimization & Baselines:** Fix `src/cost_nsga2.py` RNG progression and `setup_greedy` tie-breaking; run Cost-Aware NSGA-II (maximize early fault detection `APFDc`, minimize total reconfiguration & makespan cost) with adequate search budget and heuristic seeding against clear baselines across multiple sessions: original recorded execution order (`ostarted`), `random`, single-objective greedy (`fault-greedy`, `setup-greedy`), and multi-objective (`cost-unaware-nsga2`).
+- **Consequences:** Prior `EXP-01`–`EXP-03` and `westermo_rolling` outputs remain archived as baseline/diagnostic runs and must not be cited as final Chapter 4.3 evidence until replaced by the revised `DEC-11` experiments.

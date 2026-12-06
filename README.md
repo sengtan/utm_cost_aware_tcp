@@ -16,6 +16,11 @@ UTM Master of Computer Science (Mixed Mode) — Dissertation II workspace for **
 - `results/` — Generated result tables, plots, and statistical test outputs
 - `tests/` — Pytest unit tests verifying cost model and evaluation metrics
 
+## Public Dataset Sources
+- Westermo Test Results Dataset: https://github.com/westermo/test-results-dataset
+- ABB Robotics RETECS benchmarks: https://github.com/mregorova/RETECS
+- BootQA confirmation copy: https://github.com/AsmarMuqeet/BootQA
+
 ## Environment Setup & Testing (Windows PowerShell)
 ```powershell
 py -3.12 -m venv .venv

@@ -27,6 +27,17 @@ $R(T_i) = E(T_i)$ for public-benchmark augmentation
   topology/configuration variants.
 - `parameters=p0-2` is common and therefore mostly acts as a shared
   configuration component rather than a distinguishing topology.
+- The original `westermo_test_setup_mapping.csv` is a pooled test-ID
+  aggregation across the entire observation period. Its `system` and
+  `parameters` fields use the first observed values per `tid`; it is retained
+  only as an exploratory legacy baseline and is not a nightly suite.
+- Primary Westermo evaluation now uses chronological `(jid, system)` sessions
+  in `experiments/run_westermo_rolling.py`. It reconstructs components for each
+  outcome instance and estimates ranking inputs from earlier completed
+  same-rig/release nightly history. See `DEC-10` and
+  `results/westermo_rolling/exp01_report.md` for the protocol and results;
+  `experiments/compare_westermo_rolling.py` produces a cautious descriptive
+  comparison with the retained pooled baseline.
 
 | Regime | Scale of median test runtime | Setup time per component |
 |---|---:|---:|
@@ -63,6 +74,10 @@ $R(T_i) = E(T_i)$ for public-benchmark augmentation
 
 ## Observed mapping coverage
 
+The Westermo count below describes the retained pooled legacy mapping; the
+rolling evaluation's sampled session and outcome counts are in
+`results/westermo_rolling/target_sessions.csv`.
+
 | Benchmark | Test cases | Unique components | Median components/test |
 |---|---:|---:|---:|
 | Westermo | 354 | 390 | 5.000 |
@@ -73,6 +88,8 @@ $R(T_i) = E(T_i)$ for public-benchmark augmentation
 
 - Setup values are model parameters, not measurements.
 - Westermo path tokens and parameter names are anonymized.
+- Westermo session-level failure metrics count failing test executions
+  (`result == 1`), not distinct faults, because the dataset has no fault IDs.
 - ABB component clusters are synthetic and should be reported explicitly.
 - The low/medium/high factors isolate sensitivity to setup-to-execution
   ratio and must not be interpreted as validated hardware distributions.

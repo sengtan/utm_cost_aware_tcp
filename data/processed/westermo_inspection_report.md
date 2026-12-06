@@ -238,13 +238,23 @@ This directly feeds Eq. (4.1)–(4.3):
 
 ## 8. Recommended Experimental Usage
 
-1. **Filter to nightly sessions only** (`sessiontype == "N"`) for TCP experiments — these represent the full regression suite.
-2. **Filter to actionable results** (`result ∈ {0, 1}`) — exclude `invalid` (2) and `unmappable` (3).
-3. **Sample sessions** with 100–200 tests for primary experiments matching $N \in \{100, 200\}$.
-4. **Use `oduration` directly** as $R(T_i)$ (execution time). Consider capping extreme outliers (>99th percentile = 442s).
-5. **Map path keywords to components** in `DAT-03`: each `wordNNNN` → setup component $c$ with assigned setup time $S(c)$.
-6. **Use historical failure outcomes** (`result == 1`) to compute per-test fault probabilities for NSGA-II fitness.
-7. **Multiple systems** enable cross-rig validation (different test populations on different hardware).
+The original pooled-by-`tid` experiment table is retained as a legacy exploratory
+baseline, not as a real nightly suite. The primary Westermo experiment follows
+`DEC-10` in `experiments/run_westermo_rolling.py`:
+
+1. Define a suite by one nightly `(jid, system)` session.
+2. Keep each `oid` as a separate outcome instance, including repeated test IDs
+   with different parameter values. Preserve all recorded verdict classes in
+   the target suite; count only `result == 1` as a detected failing test.
+3. Use only earlier completed, actionable nightly outcomes on the same rig and
+   release to estimate failure risk, execution duration, and modeled setup
+   baseline. Never use target-session or future outcomes as ranking inputs.
+4. Rebuild components from the target outcome's own `path`, `system`, and
+   `parameters`; these are metadata-derived proxies, not measured setup events.
+5. Retain the original execution durations in evaluation and report the long
+   tail as a limitation rather than silently capping observed target costs.
+6. Interpret `result == 1` metrics as failing-test detection, not distinct-fault
+   detection; no fault identities are present in the dataset.
 
 ---
 

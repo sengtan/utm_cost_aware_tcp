@@ -24,6 +24,7 @@
 - `WORKLOG.md` — Reverse-chronological lab notebook of every session, experiment, and result.
 - `DECISIONS.md` — Numbered architectural & methodological decisions (for thesis & viva defense).
 - `docs/` — Proposal documents, chapter drafts, figures, and supervisor notes.
+- `thesis/` — Initial dissertation draft, proposal form, and UTM reference template.
 - `data/raw/` — Unmodified public benchmark downloads (gitignored if large; keep provenance notes).
 - `data/processed/` — Cleaned, normalized test suites ready for experiments.
 - `data/synthetic/` — Parameterized synthetic test suites for sensitivity experiments.
@@ -51,7 +52,8 @@ We work in two nested cadences:
   - Subsequent test $T_i$ ($i \ge 2$): $\text{Cost}(T_i) = \sum_{c \in (A(T_i) \setminus A(T_{i-1}))} S(c) + R(T_i)$
   - Total makespan: $\text{TotalTime}(L) = \text{Cost}(T_1) + \sum_{i=2}^{k} \text{Cost}(T_i)$
   - *Bench-state assumption (`DEC-03` / `ISS-02`):* Exclusive active-rig isolation (unused components $A(T_{i-1}) \setminus A(T_i)$ are cleared on transition; teardown folded into $S(c)$; $R(T_i) = E(T_i) + \rho(T_i)$ covers execution + mandatory non-shareable per-test reset). See `docs/cost_model_assumptions.md`.
-- **Evaluation Metrics:**
+- **Evaluation Metrics & Protocol (`DEC-11`):**
+  - **Primary Evaluation Scope:** Westermo `(system, jid)` sessions (`sessiontype='N'`, `rel='M'`, valid `{0, 1}` unique tests taking the final valid run; earlier history for fault potential & `oduration`, recent window for evaluation; setup-to-execution ratios at `0.2x / 1.0x / 5.0x`).
   - **Total Testing Time (Makespan):** Full-suite execution + sequence-dependent setup time.
   - **APFD** & **APFDc:** Standard and cost-cognizant Average Percentage of Faults Detected across the prioritized sequence.
   - **Recall@Budget / Faults@Budget:** Faults detected before hitting time budget $B$ (e.g., 25%, 50%, 75% of unoptimized time).
