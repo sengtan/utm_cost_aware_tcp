@@ -6,6 +6,7 @@ import pytest
 
 from src.cost_model import total_makespan
 from src.cost_nsga2 import cost_aware_nsga2, run_cost_aware_nsga2
+from src.baselines import fault_greedy, setup_greedy
 
 
 TEST_IDS = ["T1", "T2", "T3", "T4", "T5"]
@@ -106,3 +107,79 @@ def test_cost_aware_nsga2_rejects_invalid_configuration():
             n_generations=3,
             mutation="random",
         )
+
+
+def test_cost_aware_nsga2_accepts_heuristic_seeding():
+    result = run_cost_aware_nsga2(
+        TEST_IDS,
+        FAULTS,
+        COMPONENTS,
+        SETUP,
+        RUNTIMES,
+        pop_size=20,
+        n_generations=5,
+        seed=42,
+        heuristic_seeding=["unoptimized", "setup-greedy", "fault-greedy"],
+    )
+
+    assert result.sequences
+    assert result.runtime_seconds >= 0
+
+
+def test_cost_aware_nsga2_accepts_explicit_initial_sequences():
+    initial = [
+        setup_greedy(TEST_IDS, COMPONENTS, SETUP, RUNTIMES, FAULTS),
+        fault_greedy(TEST_IDS, FAULTS),
+    ]
+    first = run_cost_aware_nsga2(
+        TEST_IDS,
+        FAULTS,
+        COMPONENTS,
+        SETUP,
+        RUNTIMES,
+        pop_size=12,
+        n_generations=3,
+        seed=23,
+        initial_sequences=initial,
+    )
+    second = run_cost_aware_nsga2(
+        TEST_IDS,
+        FAULTS,
+        COMPONENTS,
+        SETUP,
+        RUNTIMES,
+        pop_size=12,
+        n_generations=3,
+        seed=23,
+        initial_sequences=initial,
+    )
+
+    assert first.sequences == second.sequences
+
+
+def test_cost_aware_pareto_solutions_are_mutually_non_dominated():
+    result = run_cost_aware_nsga2(
+        TEST_IDS,
+        FAULTS,
+        COMPONENTS,
+        SETUP,
+        RUNTIMES,
+        pop_size=30,
+        n_generations=12,
+        seed=31,
+        heuristic_seeding=["setup-greedy", "fault-greedy"],
+    )
+
+    for index, candidate in enumerate(result.pareto_solutions):
+        for other_index, other in enumerate(result.pareto_solutions):
+            if index == other_index:
+                continue
+            dominated = (
+                other.makespan <= candidate.makespan
+                and other.apfdc >= candidate.apfdc
+                and (
+                    other.makespan < candidate.makespan
+                    or other.apfdc > candidate.apfdc
+                )
+            )
+            assert not dominated

@@ -6,7 +6,7 @@
 
 ## DEC-01: Shift from Proprietary Hearing-Aid Data to Public Benchmarks + Setup Simulation
 - **Date:** 2026-11-28
-- **Status:** Proposed (Pending Supervisor Alignment `SUP-01`)
+- **Status:** Accepted (Supervisor alignment `SUP-01` confirmed 2026-12-09)
 - **Context:** Original proposal planned to extract test suites and manually measure hardware setup times from a former employer (hearing-aid manufacturing). After changing jobs, proprietary data is inaccessible and non-reproducible.
 - **Decision:** Generalize evaluation beyond hearing aids to **hardware-dependent / embedded systems** using:
   1. Cited public industrial/embedded benchmarks (**Westermo Test Results Dataset**, **ABB Robotics Paint Control & IOF/ROL**) augmented with transparent hardware-setup component mappings.
@@ -208,4 +208,17 @@ The following criteria guided benchmark selection:
      - **Test Functional & Configuration Signature (`cfg_signature`):** Parse `path` hierarchy (`wordNNNN` module/protocol/feature tokens) and `parameters` strings to cluster tests requiring similar device roles, port states, or protocol/interface configurations.
   5. **Setup-to-Execution Cost Regimes:** Evaluate across **low (`0.2x`), mid (`1.0x`), and high (`5.0x`)** reconfiguration-to-execution cost ratios relative to test execution time (normalized per configuration switch so suite-level overhead matches the target regime).
   6. **Optimization & Baselines:** Fix `src/cost_nsga2.py` RNG progression and `setup_greedy` tie-breaking; run Cost-Aware NSGA-II (maximize early fault detection `APFDc`, minimize total reconfiguration & makespan cost) with adequate search budget and heuristic seeding against clear baselines across multiple sessions: original recorded execution order (`ostarted`), `random`, single-objective greedy (`fault-greedy`, `setup-greedy`), and multi-objective (`cost-unaware-nsga2`).
-- **Consequences:** Prior `EXP-01`–`EXP-03` and `westermo_rolling` outputs remain archived as baseline/diagnostic runs and must not be cited as final Chapter 4.3 evidence until replaced by the revised `DEC-11` experiments.
+- **Consequences:** Prior `EXP-01`–`EXP-03`, the initial `westermo_rolling`, and the first `EXP-04` outputs remain archived as diagnostic runs. Use the corrected prior-only `EXP-04` outputs under `DEC-12` as the primary Westermo evidence for Chapter 4.3.
+
+---
+
+## DEC-12: Prior-Only Setup Calibration and Pareto-Candidate Scoring
+- **Date:** 2026-12-08
+- **Status:** Accepted (refines `DEC-11` and the first `EXP-04` run)
+- **Context:** The first `EXP-04` implementation calibrated setup costs using target-session observed runtimes and `EXP-02` selected Pareto candidates using realized target metrics. Those values are only available after the session and therefore cannot represent an operational, pre-execution decision.
+- **Decision:**
+  1. Calibrate suite-level setup costs from prior-history predicted runtimes along the recorded order; never use target-session durations to derive setup-cost values.
+  2. Run prioritizers and calculate each candidate's predicted makespan, APFDc, and Recall using only the same prior-history predicted runtimes and failure potentials.
+  3. For each per-seed, per-metric comparison, select the candidate by its corresponding prior-estimate score (minimum predicted makespan or maximum predicted APFDc/Recall), then evaluate that selected sequence using target-session outcomes and durations.
+  4. Label these as separate objective-specific selections, not a single combined-utility or deployed policy. A fixed operating preference/threshold requires separate predeclared validation.
+- **Consequences:** The revised `EXP-04` outputs distinguish prior-only candidate selection from realized evaluation. Target durations and verdict values do not enter setup-cost or candidate-score calculations. The existing `DEC-11` final-valid-run filter still uses target result codes to define retrospectively evaluated instances; this benchmark curation is not a deployable pre-execution test-suite selection mechanism.

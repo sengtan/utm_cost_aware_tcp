@@ -6,33 +6,20 @@
 ---
 
 ## In Progress
-- [ ] **`ALG-04` `[L3-Algo]` Fix optimizer & baseline bugs before redoing experiments (`DEC-11`)**
-  - Fix RNG reset inside `_do()` in `src/cost_nsga2.py` (lines 254 & 274) and per-gene vs per-individual mutation semantics; add optional heuristic seeding (`unoptimized`, `setup-greedy`, `fault-greedy`) and scale search budget (`pop_size` / `n_generations`).
-  - Fix `setup_greedy` tie-breaking in `src/baselines.py` line 151 (`-fault_map[test_id]` before `ids.index(test_id)` to match docstring).
-  - Verify convergence & non-dominance vs `setup-greedy` / `fault-greedy` with `pytest` unit tests.
-
-- [ ] **`DAT-06` `[L2-Data]` Build Westermo `N` + `rel=M` session pipeline with `sys_profile` & `cfg_signature` (`DEC-11`)**
-  - Scope to `sessiontype == 'N'`, `rel == 'M'`, per `(system, jid)` session; track `result == 3` before filtering to valid `{0, 1}` runs; deduplicate unique tests per session by taking the final valid run (verify `tid` vs `(tid, parameters)` handling).
-  - Derive **`sys_profile`** (hardware topology & capability profile per `system` from `result == 3` + `path`/`parameters` prefixes) and **`cfg_signature`** (functional/config signature clustering from `path` hierarchy + `parameters`).
-  - Split chronologically across the 546-day dataset (`1970-02-01`–`1971-08-02`): derive prior fault potential and baseline `oduration` (`result in {0, 1}`) from earlier history; evaluate on the recent evaluation window (final ~6–12 months).
 
 ---
 
 ## Ready Next (Small Loops)
-- [ ] **`EXP-04` `[L3-Algo]` Re-run multi-session experiments & statistics under `DEC-11`**
-  - Evaluate across **low (`0.2x`), mid (`1.0x`), high (`5.0x`)** reconfiguration-to-execution cost ratios (calibrated per switch).
-  - Compare Cost-Aware NSGA-II against original recorded `ostarted` order, `random`, `fault-greedy`, `setup-greedy`, and `cost-unaware-nsga2` across multiple recent sessions (plus statistical tests in `EXP-02`, separating zero-failure sessions for `APFDc`/`Recall`).
-  - *(Optional comparability)* Update ABB Paint Control / IOF-ROL to cycle-level rolling evaluation using `Name // 100` proxy groups if retained as secondary benchmark.
 - [ ] **`THS-02` `[L4-Thesis]` Complete Chapters 1–4 in the UTM reference format (Draft: 13 Dec, Final: 20 Dec)**
-  - **Blocked on `ALG-04` → `DAT-06` → `EXP-04` for Chapter 4.3 numbers:** Do not paste old `pop=20, gen=20` or `0.25/1.0/2.0` numbers as final results (`DEC-11`). Chapters 1, 2, `3.2`, and `4.1–4.2` analytical proof remain valid to draft in parallel.
+  - `ALG-04`, `DAT-06`, and the prior-only `EXP-04` rerun are complete. Use `results/westermo_exp04_prior_only/` and `results/westermo_exp04_prior_only_exp02/` for Chapter 4.3; do not use the first EXP-04 run or older `EXP-01`–`EXP-03` numbers as final Westermo evidence.
   - Detailed task briefs (update Ch. 3 & Ch. 4.3 per `DEC-11`): `docs/thesis_task_instructions.md`.
   - Source inventory: `docs/thesis_document_inventory.md`.
-  - [ ] `THS-02A` (Dec 6): Send `SUP-01` alignment note & prepare clean `.docx` from `UTM-Thesis-Template-v5-2026-Reference.dotx` (remove `1.5 Captions / 1.6 Quotation / 1.7 Equation` placeholders).
+  - [X] `THS-02A` (Dec 6): Send `SUP-01` alignment note & prepare clean `.docx` from `UTM-Thesis-Template-v5-2026-Reference.dotx` (remove `1.5 Captions / 1.6 Quotation / 1.7 Equation` placeholders).
   - [ ] `THS-02B` (Dec 7): Rewrite Chapter 1 (`1.1–1.4.2`, `1.5 Scope`, `1.6 Organization`), generalizing away from hearing-aid/NLP scope.
-  - [ ] `THS-02C` (Dec 8): Update Chapter 2 (`2.1–2.3`), fix Table 1/2 typos/classifications, add RETECS/Westermo/APFDc/NSGA-II & dual research gap.
+  - [ ] `THS-02C` (Dec 8): Update Chapter 2 (`2.1–2.3`), fix Table 1/2 typos/classifications, add RETECS/Westermo/APFDc/NSGA-II & dual research gap *(scaffold, verified tables/citations, and cheaper-model expansion prompts drafted in `docs/drafts/ch2_literature_review.md`)*.
   - [ ] `THS-02D` (Dec 9–10): Rewrite Chapter 3 (`3.1–3.3`), document `DEC-11` Westermo `N/rel=M` protocol, `sys_profile`/`cfg_signature`, `0.2x/1x/5x` regimes, and `3.2 Tools and Platforms`.
   - [ ] `THS-02E` (Dec 11): Rewrite Chapter `4.1` (unified pipeline, Eq. 4.1–4.3 + `A1` assumptions, `cost_nsga2`) & `4.2` (verified 5-test analytical proof + Pareto front).
-  - [ ] `THS-02F` (Dec 12): Write Chapter `4.3 Result and Discussion` from `EXP-04` (revised `DEC-11` runs) + MQF 7 critical reflection.
+  - [ ] `THS-02F` (Dec 12): Write Chapter `4.3 Result and Discussion` from the prior-only `EXP-04` results (`DEC-12`) + MQF 7 critical reflection; distinguish objective-specific candidate selections from a single deployable trade-off policy.
   - [ ] `THS-02G` (Dec 13): Assemble Chapters 1–4 in UTM `.docx`, run QA checklist, and submit draft to Ts. Dr. Johanna.
 - `THS-03` (Dec 14–20): Supervisor feedback integration, front matter (`ABSTRACT`, `LIST OF SYMBOLS`, TOC/TOF), Chapter 5 status confirmation, and final submission.
 
@@ -55,13 +42,26 @@
 
 ---
 
-## Needs Supervisor Alignment
-- [ ] **`SUP-01` `[L4-Thesis]` Confirm dataset & scope pivot with Ts. Dr. Johanna**
-  - Confirm replacing proprietary hearing-aid Excel data (+ NLP precondition extraction) with public embedded benchmarks (Westermo, ABB Paint Control/IOF-ROL) + controlled setup-time simulation, while keeping the approved thesis title intact.
-
----
-
 ## Done
+- [x] **`SUP-01` `[L4-Thesis]` Confirm dataset & scope pivot with Ts. Dr. Johanna** (confirmed 2026-12-09)
+  - Approved replacing proprietary hearing-aid Excel data (+ NLP precondition extraction) with public embedded benchmarks (Westermo, ABB Paint Control/IOF-ROL) + controlled setup-time simulation, while keeping the approved thesis title intact.
+- [x] **`EXP-05` `[L3-Algo]` Pareto knee/compromise analysis for prior-only candidates**
+  - Added normalized geometric-knee and nearest-to-ideal selection in [`src/pareto_selection.py`](./src/pareto_selection.py) and [`experiments/analyze_exp05.py`](./experiments/analyze_exp05.py), with degenerate/no-clear-knee handling and realized-target scoring.
+  - Processed 1,350 `(session, regime, seed)` selections from the DEC-12 raw CSV. All 1,350 fronts were classified `knee`; the knee and nearest-ideal candidates agreed in 636 selections (47.1%). Generated 1,350 Pareto PNG plots and CSV/Markdown outputs under [`results/exp05_pareto_knee/`](./results/exp05_pareto_knee/).
+  - The geometric-knee mean realized normalized makespan/APFDc was `1.0203/0.6474` low, `1.0488/0.6340` medium, and `1.0547/0.6452` high. Nearest-ideal was `1.0187/0.6669`, `1.0526/0.6578`, and `1.0702/0.6656`, respectively. These are descriptive compromises, not a single deployable utility policy.
+  - Focused selection tests: **4 passed**.
+- [x] **`EXP-04` `[L3-Algo]` Re-run multi-session experiments & statistics under `DEC-11` / `DEC-12`**
+  - Pinned Westermo source at commit `31ca0ab802fd2eecf3455c6622c2c18f5b3fe775`; ran 45 `(system, jid)` sessions across 9 rigs, three setup regimes, seeds 42–51, population 20, and 20 generations.
+  - The first DEC-11 result is preserved in `results/westermo_exp04/` but superseded for final interpretation: it calibrated setup using target durations and selected candidates by realized metrics.
+  - Corrected under `DEC-12`: setup costs, predicted candidate makespan/APFDc/Recall, and objective-specific per-seed candidate choices use prior-history estimates only. Target outcomes/durations are used only for scoring the selected sequence. The corrected run wrote 24,142 raw rows; EXP-02 wrote 3,075 comparisons, all marked `prior-estimate`.
+  - Five of 45 sessions had zero target failures and were excluded from detection comparisons but retained for makespan analysis. Outputs: [`results/westermo_exp04_prior_only/`](./results/westermo_exp04_prior_only/) and [`results/westermo_exp04_prior_only_exp02/`](./results/westermo_exp04_prior_only_exp02/). Full suite: **135 passed, 13 warnings**.
+- [x] **`DAT-06` `[L2-Data]` Build Westermo `N` + `rel=M` session pipeline with `sys_profile` & `cfg_signature` (`DEC-11`)**
+  - Added [`src/westermo_pipeline.py`](./src/westermo_pipeline.py) for `N` + `M` filtering, final-valid-run deduplication by `(tid, parameters)`, result-3 rig capability profiles, and deterministic `cfg_signature` derivation.
+  - Updated [`experiments/run_westermo_rolling.py`](./experiments/run_westermo_rolling.py) to filter target/prior history to nightly main-branch outcomes, keep the final valid run, select the final 365-day window, expose profile/signature counts in the manifest, and report 0.2x/1.0x/5.0x suite-level calibration.
+  - Added normalized DEC-11 per-switch setup calibration in [`src/setup_mapping.py`](./src/setup_mapping.py). Verified by the full suite: **131 passed, 13 warnings**. The raw Westermo CSV is not currently present locally, so real-session smoke execution remains pending after DAT-01 source restoration.
+- [x] **`ALG-04` `[L3-Algo]` Fix optimizer & baseline bugs before redoing experiments (`DEC-11`)**
+  - Replaced per-call RNG resets in `src/cost_nsga2.py` with persistent seeded RNGs for sampling, crossover, and per-gene mutation; added `heuristic_seeding` and `initial_sequences`; corrected setup-greedy tie-breaking in `src/baselines.py`.
+  - Added focused tests for heuristic/explicit seeding, seeded reproducibility, Pareto non-dominance, and setup-greedy fault-first ties. Verified by the full suite: **127 passed, 13 warnings**.
 - [x] **`DAT-05` `[L2-Data]` Replace pooled Westermo primary evaluation with rolling session-level evaluation**
   - Accepted `DEC-10`; implemented chronological `(jid, system)` evaluation using prior-only same-rig/release history. Preserved pooled outputs as an exploratory baseline.
   - Evaluated 45 sessions across 9 rigs (8,857 outcome instances), wrote 15,230 EXP-01 rows, and ran EXP-02 over 135 session/regime suites. Reports and raw outputs are in `results/westermo_rolling/`.

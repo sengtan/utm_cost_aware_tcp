@@ -2,6 +2,7 @@ from pathlib import Path
 
 from src.setup_mapping import (
     abb_components,
+    calibrated_setup_costs,
     setup_time,
     setup_times,
     westermo_components,
@@ -94,6 +95,22 @@ def test_setup_time_rejects_unknown_regime_and_negative_baseline():
         pass
     else:
         raise AssertionError("negative baseline should fail")
+
+
+def test_dec11_calibrated_setup_costs_match_suite_ratio():
+    ids = ["a", "b"]
+    components = {
+        "a": frozenset({"rig:system1", "path:word100"}),
+        "b": frozenset({"rig:system1", "path:word200"}),
+    }
+    runtimes = {"a": 10.0, "b": 10.0}
+    costs = calibrated_setup_costs(
+        ids, components, runtimes, ["a", "b"], "medium"
+    )
+    scale = 20.0 / 3.0
+    assert costs["rig:system1"] == scale
+    assert costs["path:word100"] == scale
+    assert costs["path:word200"] == scale
 
 
 def test_project_dependencies_and_mapping_pipeline_do_not_require_nlp():

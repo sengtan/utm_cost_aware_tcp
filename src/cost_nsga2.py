@@ -142,6 +142,8 @@ def run_cost_aware_nsga2(
     mutation_prob: float | None = None,
     crossover: str = "ox",
     mutation: str = "inversion",
+    heuristic_seeding: Sequence[str] | str | None = None,
+    initial_sequences: Sequence[Sequence[str]] | None = None,
 ) -> CostAwareNSGA2Result:
     """Run bi-objective cost-aware permutation NSGA-II.
 
@@ -196,6 +198,7 @@ def run_cost_aware_nsga2(
         from pymoo.core.repair import Repair
         from pymoo.core.crossover import Crossover
         from pymoo.core.mutation import Mutation
+        from pymoo.core.sampling import Sampling
         from pymoo.algorithms.moo.nsga2 import NSGA2
         from pymoo.optimize import minimize
     except ImportError as exc:
@@ -245,22 +248,79 @@ def run_cost_aware_nsga2(
                 repaired[row_index] = _permutation_repair(row, n_tests)
             return repaired
 
+    heuristic_sequences: list[list[str]] = []
+    if initial_sequences is not None:
+        for sequence in initial_sequences:
+            sequence_ids = list(sequence)
+            if sorted(sequence_ids) == sorted(ids):
+                heuristic_sequences.append(sequence_ids)
+
+    if heuristic_seeding is not None:
+        from src.baselines import fault_greedy, setup_greedy
+
+        names = (
+            [item.strip().lower() for item in heuristic_seeding.split(",")]
+            if isinstance(heuristic_seeding, str)
+            else [str(item).strip().lower() for item in heuristic_seeding]
+        )
+        for name in names:
+            if name in {"unoptimized", "original", "recorded"}:
+                heuristic_sequences.append(list(ids))
+            elif name in {"setup-greedy", "setup_greedy", "nearest_setup"}:
+                heuristic_sequences.append(setup_greedy(
+                    ids, test_components, setup_costs, runtime_map, fault_map
+                ))
+            elif name in {"fault-greedy", "fault_greedy"}:
+                heuristic_sequences.append(fault_greedy(ids, fault_map))
+            else:
+                raise ValueError(
+                    "heuristic_seeding must contain unoptimized, setup-greedy, "
+                    "or fault-greedy"
+                )
+
+    unique_heuristics: list[list[str]] = []
+    seen_heuristics: set[tuple[str, ...]] = set()
+    for sequence in heuristic_sequences:
+        key = tuple(sequence)
+        if key not in seen_heuristics:
+            seen_heuristics.add(key)
+            unique_heuristics.append(sequence)
+
+    class PermutationSampling(Sampling):
+        def __init__(self) -> None:
+            super().__init__()
+            self.rng = np.random.default_rng(seed)
+
+        def _do(self, problem: Any, n_samples: int, **kwargs: Any) -> Any:
+            population = np.empty((n_samples, n_tests), dtype=int)
+            row_index = 0
+            for sequence in unique_heuristics:
+                if row_index >= n_samples:
+                    break
+                index_by_id = {test_id: index for index, test_id in enumerate(ids)}
+                population[row_index] = [index_by_id[test_id] for test_id in sequence]
+                row_index += 1
+            while row_index < n_samples:
+                population[row_index] = self.rng.permutation(n_tests)
+                row_index += 1
+            return population
+
     class PermutationCrossover(Crossover):
         def __init__(self) -> None:
             super().__init__(2, 2, prob=crossover_prob)
+            self.rng = np.random.default_rng(seed)
 
         def _do(self, problem: Any, X: Any, **kwargs: Any) -> Any:
             offspring = np.empty_like(X)
-            rng = np.random.default_rng(seed)
             for mating_index in range(X.shape[1]):
                 parent_a = X[0, mating_index]
                 parent_b = X[1, mating_index]
                 if crossover.lower() == "ox":
-                    first = _ox_crossover(parent_a, parent_b, rng)
-                    second = _ox_crossover(parent_b, parent_a, rng)
+                    first = _ox_crossover(parent_a, parent_b, self.rng)
+                    second = _ox_crossover(parent_b, parent_a, self.rng)
                 else:
-                    first = _pmx_crossover(parent_a, parent_b, rng)
-                    second = _pmx_crossover(parent_b, parent_a, rng)
+                    first = _pmx_crossover(parent_a, parent_b, self.rng)
+                    second = _pmx_crossover(parent_b, parent_a, self.rng)
                 offspring[0, mating_index] = first
                 offspring[1, mating_index] = second
             return offspring
@@ -268,23 +328,28 @@ def run_cost_aware_nsga2(
     class PermutationMutation(Mutation):
         def __init__(self) -> None:
             super().__init__()
+            self.rng = np.random.default_rng(seed)
 
         def _do(self, problem: Any, X: Any, **kwargs: Any) -> Any:
             result = np.array(X, copy=True)
-            rng = np.random.default_rng(seed)
             probability = mutation_prob if mutation_prob is not None else 1.0 / n_tests
             for row_index, row in enumerate(result):
-                if rng.random() < probability:
-                    i, j = sorted(rng.integers(0, n_tests, size=2).tolist())
+                for i in range(n_tests):
+                    if self.rng.random() >= probability:
+                        continue
+                    j = int(self.rng.integers(0, n_tests))
                     if i == j:
-                        j = min(n_tests - 1, i + 1)
+                        continue
                     if mutation.lower() == "swap":
                         result[row_index, i], result[row_index, j] = (
                             result[row_index, j],
                             result[row_index, i],
                         )
                     else:
-                        result[row_index, i:j + 1] = result[row_index, i:j + 1][::-1]
+                        start, end = sorted((i, j))
+                        result[row_index, start:end + 1] = (
+                            result[row_index, start:end + 1][::-1]
+                        )
             return result
 
     algorithm = NSGA2(
@@ -292,6 +357,7 @@ def run_cost_aware_nsga2(
         crossover=PermutationCrossover(),
         mutation=PermutationMutation(),
         repair=PermutationRepair(),
+        sampling=PermutationSampling(),
         eliminate_duplicates=True,
     )
     started = time.perf_counter()

@@ -41,6 +41,7 @@ def seed_observations(
     algorithm: str,
     metric: str,
     lower_is_better: bool,
+    selection_metric: str | None = None,
 ) -> dict[int | str, float]:
     subset = frame[
         (frame["suite"] == suite)
@@ -60,6 +61,9 @@ def seed_observations(
             return text
 
     subset["seed_key"] = subset["seed"].apply(normalize_seed)
+    selection_column = selection_metric or metric
+    if selection_column not in subset.columns:
+        selection_column = metric
 
     observations: dict[int | str, float] = {}
     for seed_key, group in subset.groupby("seed_key", sort=True):
@@ -68,10 +72,20 @@ def seed_observations(
             value = float(group[metric].iloc[0])
         else:
             key = int(seed_key)
-            values = group[metric].dropna().astype(float)
-            if values.empty:
+            columns = (
+                [metric]
+                if selection_column == metric
+                else [metric, selection_column]
+            )
+            eligible = group[columns].dropna().astype(float)
+            if eligible.empty:
                 continue
-            value = float(values.min() if lower_is_better else values.max())
+            selected_index = (
+                eligible[selection_column].idxmin()
+                if lower_is_better
+                else eligible[selection_column].idxmax()
+            )
+            value = float(group.loc[selected_index, metric])
         observations[key] = value
     return observations
 
@@ -92,8 +106,22 @@ def analyze(raw_results: pd.DataFrame) -> pd.DataFrame:
         for metric, lower_is_better in METRICS.items():
             if metric not in suite_frame.columns:
                 continue
+            selection_metric = f"predicted_{metric}"
+            if selection_metric not in suite_frame.columns:
+                selection_metric = metric
+            if metric != "makespan" and "target_failures" in suite_frame.columns:
+                suite_target_failures = suite_frame["target_failures"].dropna()
+                if suite_target_failures.empty:
+                    continue
+                if float(suite_target_failures.iloc[0]) <= 0:
+                    continue
             aware = seed_observations(
-                suite_frame, suite, "cost-aware-nsga2", metric, lower_is_better
+                suite_frame,
+                suite,
+                "cost-aware-nsga2",
+                metric,
+                lower_is_better,
+                selection_metric,
             )
             aware_values = [aware[seed] for seed in sorted(
                 seed for seed in aware if isinstance(seed, int)
@@ -107,7 +135,12 @@ def analyze(raw_results: pd.DataFrame) -> pd.DataFrame:
             ]
             for baseline in baseline_names:
                 baseline_obs = seed_observations(
-                    suite_frame, suite, baseline, metric, lower_is_better
+                    suite_frame,
+                    suite,
+                    baseline,
+                    metric,
+                    lower_is_better,
+                    selection_metric,
                 )
                 if baseline in STOCHASTIC_BASELINES:
                     common_seeds = sorted(
@@ -145,10 +178,21 @@ def analyze(raw_results: pd.DataFrame) -> pd.DataFrame:
                 )
                 rows.append({
                     "suite": suite,
+                    "setup_regime": (
+                        str(suite_frame["setup_regime"].dropna().iloc[0])
+                        if "setup_regime" in suite_frame.columns
+                        and not suite_frame["setup_regime"].dropna().empty
+                        else "all"
+                    ),
                     "comparison": f"cost-aware-nsga2_vs_{baseline}",
                     "baseline": baseline,
                     "metric": metric,
                     "direction": "lower" if lower_is_better else "higher",
+                    "candidate_selection_basis": (
+                        "prior-estimate"
+                        if selection_metric != metric
+                        else "legacy-realized-metric"
+                    ),
                     "test": test_name,
                     "n_observations": n_observations,
                     "statistic": statistic,
@@ -181,7 +225,7 @@ def write_outputs(raw_results: pd.DataFrame, output_dir: Path) -> pd.DataFrame:
         summary = pd.DataFrame()
     else:
         summary = tests.groupby(
-            ["baseline", "metric", "direction"], as_index=False
+            ["setup_regime", "baseline", "metric", "direction"], as_index=False
         ).agg(
             n_suites=("suite", "nunique"),
             median_p_value=("p_value", "median"),
@@ -202,25 +246,38 @@ def write_outputs(raw_results: pd.DataFrame, output_dir: Path) -> pd.DataFrame:
         "",
         "- Paired Wilcoxon signed-rank tests are used for random and cost-unaware NSGA-II because both have seed-matched observations.",
         "- Mann-Whitney U tests are used for deterministic baselines.",
-        "- Cost-aware Pareto candidates are reduced per seed to minimum makespan or maximum detection metric.",
+        "- Pareto candidates are selected per seed by the corresponding prior-estimate metric; the selected candidate's realized target-session metric is used in each comparison.",
         "- Holm correction is applied across baselines within each suite and metric.",
         "",
         "## Summary",
         "",
     ]
+    if "predicted_makespan" in raw_results.columns:
+        candidate_selection_notes = [
+            "- Candidate selection uses prior-only predicted scores: predicted "
+            "makespan for makespan comparisons, and predicted APFDc/Recall for "
+            "detection comparisons. Realized target metrics evaluate the selected candidate.",
+            "- Objective-specific candidate selection is not one combined "
+            "utility rule; the selected order can differ by metric.",
+        ]
+    else:
+        candidate_selection_notes = [
+            "- This input has no prior-estimate score columns; Pareto candidate "
+            "selection falls back to realized metrics and is not leakage-safe."
+        ]
     if summary.empty:
         report_lines.append("No statistical comparisons were produced.")
     else:
         report_lines.append(
-            "| Baseline | Metric | N suites | Median p | Median Holm p | "
+            "| Regime | Baseline | Metric | N suites | Median p | Median Holm p | "
             "Median A12 | Significant (raw) | Significant (Holm) |"
         )
         report_lines.append(
-            "|---|---|---:|---:|---:|---:|---:|---:|"
+            "|---|---|---|---:|---:|---:|---:|---:|---:|"
         )
         for row in summary.to_dict("records"):
             report_lines.append(
-                "| {baseline} | {metric} | {n_suites} | "
+                "| {setup_regime} | {baseline} | {metric} | {n_suites} | "
                 "{median_p_value:.6g} | {median_p_value_holm:.6g} | "
                 "{median_a12:.4f} | {significant_unadjusted_suites} | "
                 "{significant_holm_suites} |".format(**row)
@@ -230,9 +287,10 @@ def write_outputs(raw_results: pd.DataFrame, output_dir: Path) -> pd.DataFrame:
             "",
             "## Rolling Westermo interpretation limits",
             "",
-            "- Pareto candidates are reduced using their realized target-session "
-            "metrics. This is a post-hoc frontier summary, not an online rule "
-            "for choosing a candidate before execution.",
+            "- Sessions with `target_failures == 0` are excluded from APFDc "
+            "and Recall comparisons because these detection metrics are undefined "
+            "for a suite with no target failures; they remain in makespan comparisons.",
+            *candidate_selection_notes,
             "- The three setup regimes reuse the same target sessions, and "
             "chronologically nearby sessions can share training history. "
             "Suite-level significance counts are descriptive, not counts of "

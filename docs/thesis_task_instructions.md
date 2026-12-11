@@ -5,20 +5,21 @@
 
 ---
 
-> **NOTICE (`DEC-11`, 2026-12-06) — EXPERIMENT REDO IN PROGRESS:**
-> Do **not** finalize Chapter 3 methodology details or Chapter 4.3 empirical tables using the older `pop=20, gen=20` `EXP-01`–`EXP-03` / `westermo_rolling` results yet. Under `DEC-11`, experiments are being redone (`ALG-04` → `DAT-06` → `EXP-04`) to: (1) fix the RNG-reset bug in `src/cost_nsga2.py` and `setup_greedy` tie-breaker in `src/baselines.py`, (2) focus primarily on **Westermo** `(system, jid)` sessions with `sessiontype == 'N'`, `rel == 'M'`, `result in {0, 1}`, unique tests (final valid run), chronological prior-history split over the 546-day span, (3) derive `sys_profile` and `cfg_signature`, and (4) calibrate setup-to-execution ratios at **low (`0.2x`), mid (`1.0x`), high (`5.0x`)**. Wait for `EXP-04` outputs before writing `THS-02F`.
+> **NOTICE (`DEC-12`, 2026-12-08) — PRIOR-ONLY EXPERIMENT RESULTS AVAILABLE:**
+> Use `results/westermo_exp04_prior_only/` and `results/westermo_exp04_prior_only_exp02/` for revised Chapter 4.3 Westermo results. Do not use the first `results/westermo_exp04/` run as final evidence: it calibrated setup costs with target durations and selected candidates with realized metrics. The corrected run derives setup costs and candidate scores from prior-history predictions only; target outcomes and durations are used for realized scoring. Note the DEC-11 final-valid-run filter still uses target result codes to define retrospectively evaluated instances. Candidate selection is objective-specific (e.g. minimum predicted makespan vs. maximum predicted APFDc), not a single combined operational policy.
 
 ## Global Guardrails (Paste at the Top of Every Cheaper-Model Prompt)
 
 1. **Source of Truth:** Only state numbers, dataset counts, algorithm settings, and test results directly observed in the files listed under *Required Inputs* for your task. Never invent, round arbitrarily, or copy numbers from the outdated draft where superseded.
-2. **Scope Rules (`DEC-01`–`DEC-11`):**
+2. **Scope Rules (`DEC-01`–`DEC-12`):**
    - **No proprietary employer / hearing-aid Excel data.** Primary grounded evaluation uses **Westermo** (`sessiontype == 'N'`, `rel == 'M'`, valid `{0, 1}` unique tests per `(system, jid)` session) with derived `sys_profile` & `cfg_signature` (`DEC-11`); secondary comparability uses ABB / synthetic benchmarks only if updated/retained.
    - **No NLP (`DEC-09`).** Component mappings are deterministic (`wordNNNN` + `rig:<system>` + `parameter:<parameters>` for Westermo; `Name mod 16` proxy clusters for ABB).
    - **Full permutation + post-hoc budgets (`DEC-07`).** Prioritizers always return a complete permutation; 25%, 50%, 75% time budgets are post-prioritization cutoffs relative to baseline makespan.
    - **No test-to-test blocking dependencies (`DEC-08`).**
    - **Bench-state model (`DEC-03` / `A1`):** Exclusive active-rig isolation with teardown folded into $S(c)$ and $R(T_i) = E(T_i) + \rho(T_i)$.
+   - **Prior-only candidate scoring (`DEC-12`):** Setup calibration and per-objective Pareto-candidate choice use pre-target history predictions. Target outcomes/durations do not enter those scores. The `DEC-11` final-valid-run filter does use target result codes to form the retrospective benchmark instances.
 3. **Writing Output:** Write clean academic prose in Markdown first (e.g., in `docs/drafts/chX_draft.md`) or directly edit target sections, using exact UTM caption prefixes (`Figure 1.1`, `Table 2.1`, `Table 4.1`) and equation numbering (`Eq. (4.1)`–`Eq. (4.3)`).
-4. **Honesty on Current Results:** Dissertation II optimization will continue next semester. Present current `EXP-01`–`EXP-03` results transparently—both statistically significant gains and current `pop=20, gen=20` convergence trade-offs.
+4. **Honesty on Current Results:** Use corrected DEC-12 results as the primary Westermo evidence. Keep the first EXP-04 run and older EXP-01–EXP-03 outputs clearly labeled as superseded or exploratory; do not present objective-specific selections as one combined deployable policy.
 
 ---
 
@@ -197,41 +198,28 @@
 
 ---
 
-## Task `THS-02F` (Dec 12 — Blocked on `EXP-04`): Chapter 4.3 — Result and Discussion
+## Task `THS-02F` (Dec 12): Chapter 4.3 — Result and Discussion
 
-**Goal:** Draft Section `4.3 Result and Discussion` (`docs/drafts/ch4_3_results_discussion.md`) using strictly observed `EXP-04` (`DEC-11`) results (replacing superseded `pop=20, gen=20` `EXP-01`–`EXP-03` tables).
+**Goal:** Draft Section `4.3 Result and Discussion` (`docs/drafts/ch4_3_results_discussion.md`) from the corrected DEC-12 prior-only Westermo experiment. Do not use the first EXP-04 run or older pooled EXP-01/02 figures as final Westermo evidence.
 
 ### Required Inputs
-- Revised `EXP-04` outputs (Westermo `N + rel=M` rolling sessions across `0.2x / 1.0x / 5.0x` setup regimes, `sys_profile` & `cfg_signature` analysis, and updated `EXP-02` statistical tests) — **do not run this task until `EXP-04` is complete**.
+- `results/westermo_exp04_prior_only/exp01_report.md`, `exp01_summary.csv`, `exp01_raw_results.csv`, and `target_sessions.csv`.
+- `results/westermo_exp04_prior_only_exp02/exp02_report.md`, `exp02_summary.csv`, and `exp02_statistical_tests.csv`.
+- `DECISIONS.md` DEC-11 and DEC-12.
 
 ### Step-by-Step Instructions
-1. **Optional quick plot script (30 min max, no re-running experiments):** Read `results/exp01_public/exp01_raw_results.csv` and plot **Makespan (% vs. unoptimized)** and **APFDc** side-by-side faceted by `westermo`, `paintcontrol`, and `iofrol` so scales are readable in Word.
-2. **Subsection `4.3.1 Public Benchmark Performance (`EXP-01`)`:**
-   - Present a formatted summary table for `westermo`, `paintcontrol`, and `iofrol` across `low`, `medium`, `high` regimes comparing all 6 approaches on Makespan (mean & min), `APFDc` (mean & max), and `Recall@25%/50%/75%`.
-   - Highlight key observed patterns (e.g., on `westermo-high`, `cost-aware-nsga2` mean makespan `238,772.6 s` / min `226,701.0 s` beats `cost-unaware-nsga2` `262,093.0 s` and `random` `270,688.2 s`, while `setup-greedy` hits `157,181.0 s` at the expense of `APFDc` `0.5138` vs. `cost-aware-nsga2` max `0.6186` and `fault-greedy` `0.7963`).
-3. **Subsection `4.3.2 Statistical Significance and Effect Sizes (`EXP-02`)`:**
-   - Present `Table 4.x` from `results/exp02/exp02_summary.csv` (900 comparisons across 36 suites: 9 public + 27 $N=50$ synthetic).
-   - State exact results:
-     - **vs. Random:** Significant improvement on all 5 metrics in **36/36 suites** (Holm $p = 0.0098$, median $\hat{A}_{12} = 1.0000$).
-     - **vs. Cost-Unaware NSGA-II:** Significant makespan reduction in **36/36 suites** (Holm $p = 0.0098$, median $\hat{A}_{12} = 1.0000$); however, `cost-unaware-nsga2` retained higher `APFDc` (significant in 30/36 suites, median $\hat{A}_{12} = 0.0200$).
-     - **vs. Deterministic Greedy (`setup-greedy`, `fault-greedy`, `unoptimized`):** Explain clearly why Mann-Whitney ($n_1=10, n_2=1$) has a minimum two-sided $p=0.1818$ (Holm $0.5455$), so deterministic single-run baselines cannot reach $\alpha=0.05$ under per-suite Mann-Whitney tests even when $\hat{A}_{12} = 1.0$ or $0.0$; interpret $\hat{A}_{12}$ alongside raw metric means.
-4. **Subsection `4.3.3 Synthetic Sensitivity Analysis (`EXP-03`, 81 Suites)`:**
-   - Embed `synthetic_factor_effects.png` and present the 4 factor tables from `synthetic_factor_effects.md`:
-     - Suite size $N$: savings `13.66%` ($N=50$) → `8.43%` ($N=100$) → `4.40%` ($N=200$).
-     - Setup ratio: `5.14%` (low) → `9.63%` (medium) → `11.73%` (high).
-     - Sharing density: `7.58%` (sparse) → `9.24%` (medium) → `9.68%` (dense).
-     - Fault skew: `APFDc` `0.544` (balanced) → `0.598` (moderate) → `0.699` (skewed).
-   - Explicitly note the interpretation boundary: generator seed 42, continuous fault-potential weights.
-5. **Subsection `4.3.4 Critical Discussion, Limitations & Next-Semester Optimization Roadmap` (MQF 7 Requirement!):**
-   - Explain *why* `cost-aware-nsga2` achieves strong makespan wins over `cost-unaware-nsga2` and `random` while trailing single-objective `setup-greedy` (makespan) and `fault-greedy`/`cost-unaware-nsga2` (`APFDc`) at `pop=20, gen=20`:
-     1. Small search budget (`400` evaluations) with unseeded random initialization on $N=50..1,941$ permutations.
-     2. Pareto front spread reduces per-metric mean when averaged or reduced at extremes.
-     3. Conclude with concrete next-semester enhancements: seeding initial NSGA-II population with `setup-greedy` + `fault-greedy`, larger eval budgets / adaptive mutation, memetic local search, and knee-point selection.
-6. **`4.4 Chapter Summary`:** 1 paragraph summarizing Chapter 4.
+1. Describe the 45-session, 9-rig rolling-origin evaluation, prior-only history features, three setup regimes, fixed seeds and NSGA-II parameters. Distinguish modeled setup costs from measured execution times.
+2. Present mean realized metrics from `exp01_summary.csv` as **frontier-wide descriptive summaries**, not a selected/deployable policy; those means pool returned Pareto candidates.
+3. Use `exp02_summary.csv` and `exp02_report.md` for objective-specific selection comparisons. Explain that candidate choice is based on predicted makespan for makespan comparisons and predicted APFDc/Recall for detection comparisons; realized target metrics are used only after selection.
+4. Compare the trade-off points: minimum-predicted-makespan selection vs. maximum-predicted-detection selection. State that these are different objective-specific choices and do not establish one combined policy for operators.
+5. Exclude the five zero-failure suites from APFDc/Recall inference while retaining them for makespan analysis. State that the final-valid-run filter is retrospective and uses target result codes to define instances; do not imply this is a pre-execution suite-generation method. Discuss paired/stochastic comparisons, deterministic-baseline test limits, repeated rigs/shared histories, and modeled setup assumptions.
+6. Do not claim that the Pareto method has proven operational usefulness or that it beats all baselines. Identify a predeclared combined preference plus held-out validation as needed follow-up work.
+7. End with `4.4 Chapter Summary`, summarizing the observed evidence and its limitations.
 
 ### Acceptance Criteria
-- Every cited number matches `exp01_summary.csv`, `exp02_report.md`, and `synthetic_factor_effects.md` exactly.
-- Honest explanation of both positive significance and current optimization bottlenecks.
+- Every reported number matches the DEC-12 output files exactly; do not quote prior-only candidate-selection metrics from memory.
+- Target values never appear in the candidate-selection description.
+- Clearly distinguish Pareto-front characterization from a single deployable policy.
 
 ---
 

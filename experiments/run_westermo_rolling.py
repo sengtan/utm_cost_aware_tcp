@@ -24,7 +24,15 @@ from src.baselines import (  # noqa: E402
 )
 from src.cost_model import total_makespan  # noqa: E402
 from src.cost_nsga2 import run_cost_aware_nsga2  # noqa: E402
-from src.setup_mapping import setup_times, westermo_components  # noqa: E402
+from src.setup_mapping import (  # noqa: E402
+    calibrated_setup_costs,
+    westermo_components,
+)
+from src.westermo_pipeline import (  # noqa: E402
+    cfg_signature,
+    deduplicate_valid_session,
+    derive_sys_profile,
+)
 
 
 SOURCE = ROOT / "data/raw/westermo-test-results-dataset/data/test-results.csv"
@@ -85,7 +93,12 @@ def select_target_sessions(
     if min_test_instances < 1:
         raise ValueError("min_test_instances must be positive")
 
-    nightly = frame[frame["sessiontype"] == "N"]
+    recent_start = frame["sstarted"].max() - pd.Timedelta(days=365)
+    nightly = frame[
+        frame["sessiontype"].eq("N")
+        & frame["rel"].eq("M")
+        & frame["sstarted"].ge(recent_start)
+    ]
     session_table = (
         nightly.groupby(["jid", "system"], as_index=False)
         .agg(
@@ -161,6 +174,7 @@ def estimate_prior_features(
     """
     prior = prior[
         prior["sessiontype"].eq("N")
+        & prior["rel"].eq("M")
         & prior["result"].isin(ACTIONABLE_RESULTS)
     ]
     if prior.empty:
@@ -233,6 +247,7 @@ def prior_history_for_session(
     """Return only same-rig/release nightly outcomes completed before a target."""
     mask = (
         frame["sessiontype"].eq("N")
+        & frame["rel"].eq("M")
         & frame["result"].isin(ACTIONABLE_RESULTS)
         & frame["system"].eq(system)
         & frame["rel"].eq(rel)
@@ -260,6 +275,9 @@ def run_target_session(
     n_generations: int,
 ) -> list[dict]:
     """Prioritize one recorded session from past-only estimates and score outcomes."""
+    target, _dedupe_counts = deduplicate_valid_session(
+        target, key="parameters"
+    )
     target = target.sort_values(["ostarted", "oid"], kind="stable").copy()
     if target.empty:
         raise ValueError("target session must not be empty")
@@ -273,12 +291,6 @@ def run_target_session(
 
     test_ids = target["oid"].astype(str).tolist()
     components = _component_mapping(target)
-    regime_cost = setup_times(setup_baseline)[regime]
-    setup_costs = {
-        component: regime_cost
-        for test_id in test_ids
-        for component in components[test_id]
-    }
     observed_faults = {
         str(row.oid): float(int(row.result) == 1)
         for row in target.itertuples(index=False)
@@ -287,7 +299,18 @@ def run_target_session(
         str(row.oid): float(row.oduration)
         for row in target.itertuples(index=False)
     }
+    setup_costs = calibrated_setup_costs(
+        test_ids,
+        components,
+        predicted_runtimes,
+        test_ids,
+        regime,
+    )
+    regime_cost = float(max(setup_costs.values())) if setup_costs else 0.0
     initial_order = test_ids
+    predicted_baseline_makespan = total_makespan(
+        initial_order, components, setup_costs, predicted_runtimes
+    )
     baseline_makespan = total_makespan(
         initial_order, components, setup_costs, observed_runtimes
     )
@@ -324,6 +347,14 @@ def run_target_session(
             observed_runtimes,
             baseline_makespan,
         )
+        predicted_metrics = evaluate_sequence(
+            sequence,
+            predicted_faults,
+            components,
+            setup_costs,
+            predicted_runtimes,
+            predicted_baseline_makespan,
+        )
         result_rows.append({
             "suite": suite_name,
             "algorithm": algorithm,
@@ -332,7 +363,13 @@ def run_target_session(
             "n_tests": len(test_ids),
             "target_failures": target_failures,
             "unoptimized_makespan": baseline_makespan,
+            "predicted_unoptimized_makespan": predicted_baseline_makespan,
             "normalized_makespan": metrics["makespan"] / baseline_makespan,
+            "predicted_normalized_makespan": (
+                predicted_metrics["makespan"] / predicted_baseline_makespan
+                if predicted_baseline_makespan
+                else 0.0
+            ),
             "setup_regime": regime,
             "setup_seconds_per_component": regime_cost,
             "algorithm_runtime_seconds": runtime_seconds,
@@ -358,6 +395,10 @@ def run_target_session(
             "test_history_fallbacks": test_history_fallbacks,
             "rig_history_fallbacks": rig_history_fallbacks,
             **metrics,
+            **{
+                f"predicted_{name}": value
+                for name, value in predicted_metrics.items()
+            },
         })
 
     add("unoptimized", None, initial_order, runtime_seconds=0.0)
@@ -422,6 +463,11 @@ def run_target_session(
             pop_size=pop_size,
             n_generations=n_generations,
             seed=seed,
+            heuristic_seeding=[
+                "unoptimized",
+                "setup-greedy",
+                "fault-greedy",
+            ],
         )
         for candidate, solution in enumerate(aware.pareto_solutions):
             add(
@@ -494,18 +540,26 @@ def write_outputs(
         "  sessions with at least {min_tests} outcomes and prior same-rig/release",
         "  nightly history. The sample selects {samples} sessions per rig where",
         "  available; targets are listed in `target_sessions.csv`.",
+        "- Sessions are drawn from the final 365-day evaluation window and from",
+        "  `sessiontype='N'` + `rel='M'` only.",
         "- Prior ranking inputs use completed actionable nightly outcomes strictly",
         "  before the target session start, restricted to the same rig and release.",
         "- Failure risk and duration use exact `(tid, parameters)` history, then",
         "  same-test history, then rig/release history. Target outcomes never enter",
         "  these estimates.",
-        "- Current-session ordering is the recorded `ostarted` order. Evaluation",
-        "  uses target-session durations and treats only `result == 1` as a detected",
-        "  test failure; invalid/unmappable outcomes consume observed duration but",
-        "  are not counted as software failures.",
+        "- Current-session ordering is the recorded `ostarted` order. The",
+        "  prioritized suite keeps each test/configuration's final valid (`0` or",
+        "  `1`) run. `result == 1` is a detected failing test; result `2` and `3`",
+        "  rows are excluded from the prioritized sequence and counted in the manifest.",
         "- Component memberships are rebuilt per outcome from that session's",
-        "  `path`, `system`, and `parameters`. Setup time remains an assumption:",
-        "  the selected regime fraction of the prior rig/release median runtime.",
+        "  `path`, `system`, and `parameters`. Setup costs are calibrated to the",
+        "  DEC-11 0.2x/1.0x/5.0x ratio using prior-history predicted runtimes and",
+        "  recorded order; target runtimes/verdicts do not enter setup or",
+        "  candidate scores. DEC-11 final-valid-run deduplication still uses",
+        "  target result codes to define the retrospectively evaluated instances.",
+        "- Each Pareto candidate's predicted metrics are computed from prior-only",
+        "  fault/runtime estimates. EXP-02 selects candidates by those estimates",
+        "  and reports their realized target-session metrics.",
         "- Seeds: {seeds}; NSGA-II population: {pop}; generations: {gens}.",
         "- Both NSGA-II variants use OX crossover (p=0.9), inversion mutation",
         "  (p=1/N), and record per-run algorithm runtime in the raw CSV.",
@@ -550,12 +604,16 @@ def write_outputs(
         "  Westermo setup durations.",
         "- Anonymized `path` tokens are configuration proxies; their real",
         "  protocol/component identities cannot be recovered.",
-        "- Summary means pool all returned Pareto candidates. The EXP-02",
-        "  per-seed metric extremes are post-hoc summaries, not a deployable",
-        "  rule for choosing a Pareto candidate before execution.",
-        "- The source's invalid (`2`) and unmappable (`3`) outcomes remain in the",
-        "  target sequence and contribute their recorded `oduration`; only result",
-        "  `1` contributes to the detection metric.",
+        "- The EXP-01 summary means pool all returned Pareto candidates. EXP-02",
+        "  selects a candidate per seed and metric using its corresponding",
+        "  prior-estimate score; these separate objective choices are not a",
+        "  single combined operational utility rule.",
+        "- Result `2` and `3` outcomes are excluded from the prioritized unique-test",
+        "  sequence by the DEC-11 filter; the reported invalid/unmappable counts",
+        "  describe raw target-session rows, not scored test instances.",
+        "- The DEC-11 final-valid-run filter uses target result codes to define",
+        "  test instances. This is a retrospective benchmark curation rule, not",
+        "  a deployable pre-execution test-suite selection mechanism.",
         "",
     ])
     report = "\n".join(lines).format(
@@ -586,6 +644,12 @@ def main() -> None:
         raise ValueError("generations must be positive")
 
     frame = load_westermo()
+    sys_profiles = derive_sys_profile(
+        frame[
+            frame["sessiontype"].eq("N")
+            & frame["rel"].eq("M")
+        ]
+    )
     targets = select_target_sessions(
         frame, args.sessions_per_system, args.min_test_instances
     )
@@ -596,6 +660,8 @@ def main() -> None:
         target_mask = (
             frame["jid"].eq(target_meta.jid)
             & frame["system"].eq(target_meta.system)
+            & frame["sessiontype"].eq("N")
+            & frame["rel"].eq("M")
         )
         target = frame.loc[target_mask].copy()
         target_start = target_meta.session_start
@@ -606,6 +672,14 @@ def main() -> None:
             target_start,
         )
         session_id = f"westermo-{target_meta.system}-jid{target_meta.jid}"
+        unique_target, dedupe_counts = deduplicate_valid_session(
+            target, key="parameters"
+        )
+        cfg_signatures = sorted({
+            cfg_signature(str(row.path), str(row.parameters))
+            for row in unique_target.itertuples(index=False)
+        })
+        profile = sys_profiles.get(str(target_meta.system), {})
         manifest_rows.append({
             "session_id": session_id,
             "jid": target_meta.jid,
@@ -619,6 +693,10 @@ def main() -> None:
             "prior_actionable_outcomes": len(prior),
             "eligible_sessions_on_rig": target_meta.eligible_sessions_on_rig,
             "sample_position": target_meta.sample_position,
+            "valid_outcomes": int(dedupe_counts.iloc[0]["valid_outcomes"]),
+            "unique_tid_parameters": int(dedupe_counts.iloc[0]["unique_tests"]),
+            "result_3_profiles": int(profile.get("unmappable_count", 0)),
+            "cfg_signature_count": len(cfg_signatures),
         })
         for regime in ("low", "medium", "high"):
             output_rows.extend(run_target_session(

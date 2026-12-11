@@ -17,6 +17,12 @@ SETUP_REGIME_FACTORS = {
     "high": 2.0,
 }
 
+DEC11_SETUP_TO_EXECUTION_RATIOS = {
+    "low": 0.2,
+    "medium": 1.0,
+    "high": 5.0,
+}
+
 _WESTERMO_WORD = re.compile(r"^word\d+$")
 
 
@@ -69,6 +75,42 @@ def setup_times(
         regime: setup_time(baseline_duration, regime)
         for regime in SETUP_REGIME_FACTORS
     }
+
+
+def calibrated_setup_costs(
+    test_ids: Iterable[str],
+    components: dict[str, frozenset[str]],
+    runtimes: dict[str, float],
+    sequence: Iterable[str],
+    regime: str,
+) -> dict[str, float]:
+    """Calibrate equal per-component costs to a suite-level switch/execution ratio.
+
+    The DEC-11 ratios are normalized across the recorded sequence: total
+    sequence-dependent setup cost divided by total execution/runtime cost.
+    """
+    if regime not in DEC11_SETUP_TO_EXECUTION_RATIOS:
+        raise ValueError("unknown setup regime")
+    ids = list(test_ids)
+    if not ids:
+        raise ValueError("test_ids must not be empty")
+    execution_cost = sum(float(runtimes[test_id]) for test_id in ids)
+    if execution_cost < 0:
+        raise ValueError("execution runtimes must be non-negative")
+
+    previous = frozenset()
+    switch_units = 0.0
+    for test_id in sequence:
+        switch_units += len(set(components[test_id]) - previous)
+        previous = components[test_id]
+    target_ratio = DEC11_SETUP_TO_EXECUTION_RATIOS[regime]
+    scale = (
+        target_ratio * execution_cost / switch_units
+        if switch_units
+        else 0.0
+    )
+    all_components = set().union(*(set(components[test_id]) for test_id in ids))
+    return {component: float(scale) for component in all_components}
 
 
 def format_components(components: Iterable[str]) -> str:

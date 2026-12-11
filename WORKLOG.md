@@ -4,6 +4,112 @@
 
 ---
 
+## 2026-12-12 | `[L4-Thesis]` `THS-02C` - Draft Chapter 2 Scaffold & Cheaper-Model Authoring Guide
+- **What was done:**
+  - Audited existing Chapter 2 in [`thesis/Cost-Aware-Test-Case-Prioritization-for-Hardware-Dependent-Systems-Optimizing-Testing-Efficiency-through-Setup-Time-Modeling_UPDATED.docx`](file:///c:/Users/Brenda/OneDrive/Documents/Dissertation/utm_cost_aware_tcp/thesis/Cost-Aware-Test-Case-Prioritization-for-Hardware-Dependent-Systems-Optimizing-Testing-Efficiency-through-Setup-Time-Modeling_UPDATED.docx) against current project scope (`DEC-01`–`DEC-12`, `EXP-04`, `EXP-05`) and the reference UTM Master's thesis structure (`2.1`–`2.8`, synthesis tables, Gap-to-RO mapping).
+  - Created [`docs/drafts/ch2_literature_review.md`](file:///c:/Users/Brenda/OneDrive/Documents/Dissertation/utm_cost_aware_tcp/docs/drafts/ch2_literature_review.md) containing global guardrails, full Chapter 2 outline, drafted `2.1 Introduction`, section-by-section cheaper-model expansion instructions (`2.2`–`2.7`), pre-verified comparative tables (`Table 2.1`–`Table 2.5`, fixing `AFPDc` and `Torbunova et al., 2024` domain classification), and 12 verified APA references with DOIs/arXiv IDs.
+- **Verification:** Created `docs/drafts/ch2_literature_review.md`, updated `THS-02C` note in [`TASKBOARD.md`](file:///c:/Users/Brenda/OneDrive/Documents/Dissertation/utm_cost_aware_tcp/TASKBOARD.md), and verified all new reference DOIs/venues. No experimental code or `.docx` files modified.
+
+## 2026-12-10 | `[L4-Thesis]` Update Problem Background with Current Research Progress
+- **What was done:**
+  - Updated the Problem Background text in a separate copy of the current dissertation manuscript.
+  - Retained the original literature framing, hardware reconfiguration examples, setup-cost impact, and black-box/source-change limitation.
+  - Added the current public-benchmark scope, deterministic setup-component modeling, cost-aware NSGA-II implementation, baseline comparisons, setup-cost regimes, and prior-only 45-session Westermo evaluation context.
+- **Artifact:** [`thesis/Cost-Aware-Test-Case-Prioritization-for-Hardware-Dependent-Systems-Optimizing-Testing-Efficiency-through-Setup-Time-Modeling_UPDATED.docx`](./thesis/Cost-Aware-Test-Case-Prioritization-for-Hardware-Dependent-Systems-Optimizing-Testing-Efficiency-through-Setup-Time-Modeling_UPDATED.docx)
+- **Verification:** Reopened and saved the Word document copy successfully. The original locked manuscript was not overwritten.
+
+## 2026-12-09 | `[L4-Thesis]` `THS-02A` - Working Thesis Shell Loop Started
+- **What was done:**
+  - Read the thesis task board, detailed task instructions, document inventory, and available thesis files.
+  - Started `THS-02A` and recorded an explicit reuse-preservation decision: retain existing Chapters / sections `1.5`, `1.6`, and `1.7` in the working manuscript and revise them, rather than removing them during setup.
+- **Planned THS-02A approach:**
+  - Reuse the existing thesis `.docx` copy as the source baseline; keep the original untouched.
+  - Create `thesis/Dissertation_II_Draft_Dec2026.docx` from the UTM template/reference approach and preserve the agreed current sections.
+- **Verification:** Workspace tracking updated; no manuscript or experimental files changed.
+
+## 2026-12-09 | `[L4-Thesis]` `SUP-01` - Supervisor Alignment Confirmed
+- **What was done:**
+  - Recorded supervisor confirmation of the dataset and scope pivot.
+  - Closed [`SUP-01`](./TASKBOARD.md) and changed [`DEC-01`](./DECISIONS.md) from proposed/pending to accepted.
+- **Confirmed scope:** Replace proprietary hearing-aid Excel data and NLP precondition extraction with public embedded benchmarks (Westermo, ABB Paint Control/IOF-ROL) augmented by controlled setup-time simulation, while retaining the approved thesis title.
+- **Verification:** Workspace tracking updated; no experimental or thesis manuscript content changed.
+
+## 2026-12-09 | `[L3-Algo]` `EXP-05` - Pareto Knee / Compromise Evaluation
+- **What was done:**
+  - Added [`src/pareto_selection.py`](./src/pareto_selection.py) for predicted-objective nondominance, min/max normalization, geometric-knee distance, nearest-ideal sensitivity, and degenerate-front handling.
+  - Added [`experiments/analyze_exp05.py`](./experiments/analyze_exp05.py) and [`tests/test_exp05_pareto.py`](./tests/test_exp05_pareto.py) to process the DEC-12 prior-only EXP-04 raw CSV, score selected candidates on realized target metrics, compare them with objective endpoints and deterministic baselines, exclude zero-failure sessions from APFDc, and generate plots.
+- **Observed output:**
+  - Processed 1,350 `(session, regime, seed)` selections across 45 sessions, three regimes, and seeds 42–51.
+  - All 1,350 fronts received a `knee` classification; no degenerate or no-clear-knee fronts were observed in this run. The geometric knee and nearest ideal agreed on 636 selections (47.1%).
+  - Mean geometric-knee realized normalized makespan/APFDc was `1.0203/0.6474` low, `1.0488/0.6340` medium, and `1.0547/0.6452` high. Mean nearest-ideal realized values were `1.0187/0.6669`, `1.0526/0.6578`, and `1.0702/0.6656`, respectively.
+  - Minimum-predicted-makespan remained lowest on mean makespan (`0.9993`, `0.9884`, `0.9554`); maximum-predicted-APFDc remained highest on mean realized APFDc (`0.7811`, `0.7850`, `0.7862`) but had higher mean makespan.
+- **Interpretation boundary:** Neither knee method establishes a unique operational policy; the knee is a geometric summary under the normalized objective preference, and ideal-point selection is a sensitivity rule. Stability must be read across 45 rig/session samples and 10 seeds with shared chronological history, not as independent replicates.
+- **Verification:** 4 focused EXP-05 tests passed. Full EXP-05 output contains 1,350 candidate selections, 9,450 realized policy rows, 1,350 Pareto plots, summary CSV, stability CSV, and report in [`results/exp05_pareto_knee/`](./results/exp05_pareto_knee/).
+
+## 2026-12-09 | `[L3-Algo]` `EXP-05` - Add Pareto Knee/Compromise Evaluation Task
+- **Task added:** Defined a follow-up to plot prior-only predicted makespan versus APFDc, normalize objectives per Pareto front, select a geometric knee with a nearest-to-ideal sensitivity check, and evaluate selected candidates on realized outcomes. The task compares the knee with objective-specific endpoints and deterministic baselines, handles zero-failure sessions, and requires stability/uncertainty reporting.
+- **Method note:** A raw-axis crossing or “maximum” is not well-defined without objective normalization or a declared utility preference; the task explicitly avoids claiming a unique operational optimum without one.
+
+## 2026-12-08 | `[L3-Algo]` `EXP-04` Prior-Only Setup Calibration & Candidate Scoring (`DEC-12`)
+- **What was done:**
+  - Changed [`experiments/run_westermo_rolling.py`](./experiments/run_westermo_rolling.py) to calibrate setup costs from prior-history predicted runtimes, and record prior-only predicted makespan, APFDc, and Recall for every candidate alongside realized target metrics.
+  - Changed [`experiments/run_exp02.py`](./experiments/run_exp02.py) to select each per-seed candidate using the corresponding predicted metric, then evaluate that chosen candidate using realized target metrics. Results explicitly label objective-specific selections; this is not a single combined-utility rule.
+  - Added focused tests proving that changing target outcomes/durations does not change setup calibration or predicted candidate scores, and that statistical comparisons report realized metrics for candidates selected by prior estimates.
+  - Recorded [`DEC-12`](./DECISIONS.md) and updated the Chapter 4.3 task instructions.
+- **Observed experiment output:**
+  - Re-ran the complete 45-session / 9-rig matrix across low/mid/high setup regimes, seeds 42–51, population 20, and 20 generations: **24,142 raw rows**, 8,558 target outcomes, 5 zero-failure sessions.
+  - EXP-02 produced **3,075 comparisons**: 135 makespan suites and 120 detection suites; all comparisons selected candidates using the `prior-estimate` basis.
+  - When selecting by minimum predicted makespan, mean realized normalized makespan was `0.9993` low, `0.9884` medium, and `0.9554` high.
+  - Among the 40 detection-eligible sessions, selecting by maximum predicted APFDc yielded mean realized APFDc `0.7806` low, `0.7850` medium, and `0.7862` high; corresponding mean normalized makespan was `1.0636`, `1.1984`, and `1.3429`. These are distinct objective-specific selections, not a single selected policy.
+- **Interpretation boundary:** Setup calibration and candidate scores no longer use target durations/verdict values. The DEC-11 final-valid-run filter still uses target result codes to define the retrospectively evaluated instances, so this is not yet a full pre-execution suite-construction protocol. The results also do not establish which candidate an operator should choose when both objectives matter; a combined preference and held-out validation remain future work.
+- **Verification:** Prior-only smoke run produced 297 rows. Focused tests: 18 passed. Full pytest suite: **135 passed, 13 warnings**. Output files: [`results/westermo_exp04_prior_only/`](./results/westermo_exp04_prior_only/) and [`results/westermo_exp04_prior_only_exp02/`](./results/westermo_exp04_prior_only_exp02/).
+- **Next small loop:** Define and validate a predeclared combined selection policy (for example a time cap plus maximum predicted detection) on held-out sessions before making an operational trade-off claim.
+
+## 2026-12-08 | `[L3-Algo]` `EXP-04` - Revised Westermo Multi-Session Experiments & Statistics
+- **What was done:**
+  - Restored the public Westermo repository at recorded commit `31ca0ab802fd2eecf3455c6622c2c18f5b3fe775` and extracted `test-results.csv`.
+  - Added recorded-order, setup-greedy, and fault-greedy heuristic seeding to the cost-aware NSGA-II calls in [`experiments/run_westermo_rolling.py`](./experiments/run_westermo_rolling.py).
+  - Ran the full DEC-11 matrix over 45 recent `(system, jid)` sessions across 9 rigs, three setup regimes (`0.2x`, `1.0x`, `5.0x`), seeds 42–51, population 20, and 20 generations.
+  - Updated [`experiments/run_exp02.py`](./experiments/run_exp02.py) and [`tests/test_exp02_runner.py`](./tests/test_exp02_runner.py) so zero-failure target suites are excluded from APFDc/Recall comparisons but retained for makespan comparisons.
+- **Observed experiment output:**
+  - Full matrix: 24,434 result rows; 8,558 target outcome instances; 5 of 45 sessions had zero target failures.
+  - Mean cost-aware normalized makespan across 45 sessions was 1.0275 low, 1.0744 medium, and 1.1054 high.
+  - Mean APFDc was 0.5654 low, 0.5565 medium, and 0.5636 high after excluding zero-failure suites.
+  - EXP-02 wrote 3,075 corrected statistical comparisons for 135 makespan suites and 120 detection suites.
+  - Cost-aware vs. cost-unaware median Wilcoxon Holm-adjusted p-values were 0.009765625 for makespan and 0.009765625–0.03125 for detection/Recall metrics.
+- **Interpretation boundary:** Results remain a chronological sampled run over 45 Westermo sessions, not a census. The setup costs are suite-level modeled sensitivity calibrations, and Pareto metric extremes are post-hoc summaries rather than an online candidate-selection rule.
+- **Verification:**
+  - Bounded one-session smoke run: 296 rows initially, heuristic-seeded smoke: 188 rows.
+  - Full focused EXP-04 run: 44 passed.
+  - Full pytest suite: 132 passed, 13 matplotlib deprecation warnings.
+  - Outputs: [`results/westermo_exp04/`](./results/westermo_exp04/) and [`results/westermo_exp04_exp02/`](./results/westermo_exp04_exp02/).
+- **Next small loop:** `THS-02F` populate Chapter 4.3 from the observed EXP-04 evidence tables.
+
+## 2026-12-08 | `[L2-Data]` `DAT-06` - Westermo DEC-11 Session Pipeline
+- **What was done:**
+  - Added [`src/westermo_pipeline.py`](./src/westermo_pipeline.py) with `N` + `rel=M` filtering, final-valid-run deduplication by `(tid, parameters)`, result-3 `sys_profile` derivation, and `cfg_signature` derivation from path/parameter fields.
+  - Updated [`experiments/run_westermo_rolling.py`](./experiments/run_westermo_rolling.py) to constrain target and prior-history rows to nightly main-branch data, select the final 365-day evaluation window, and expose profile/signature counts in the target manifest.
+  - Added DEC-11 suite-level setup calibration in [`src/setup_mapping.py`](./src/setup_mapping.py), with low/mid/high ratios 0.2/1.0/5.0 relative to recorded execution cost.
+  - Updated the rolling report text so it no longer describes legacy 0.25/1/2 per-component factors as the revised protocol.
+- **Verification:**
+  - Added focused pipeline, deduplication, profile, signature, and setup-calibration tests.
+  - Focused suite: `18 passed`.
+  - Full suite: `131 passed, 13 warnings` in 2.58 seconds.
+  - Real-source smoke check could not run because `data/raw/westermo-test-results-dataset/data/test-results.csv` is absent from the current worktree. No fabricated dataset results were generated.
+- **Next small loop:** `EXP-04` re-run the revised multi-session Westermo experiments after restoring/accessing the raw Westermo source.
+
+## 2026-12-08 | `[L3-Algo]` `ALG-04` - Fix Optimizer RNG, Mutation, Seeding, and Baseline Tie-Breaking
+- **What was done:**
+  - Updated [`src/cost_nsga2.py`](./src/cost_nsga2.py) so sampling, crossover, and mutation use persistent NumPy RNG state initialized once per run instead of re-seeding inside each `_do()` call.
+  - Changed the default mutation behavior to per-gene mutation probability; each test position is independently evaluated with `mutation_prob`, defaulting to `1 / n_tests`.
+  - Added optional `heuristic_seeding` support for `unoptimized`, `setup-greedy`, and `fault-greedy`, plus `initial_sequences` for explicit initial permutations. Added a seeded permutation sampling operator that fills remaining population slots with random permutations.
+  - Fixed [`src/baselines.py`](./src/baselines.py) setup-greedy tie-breaking to order by incremental cost, descending fault potential, then original suite position.
+  - Added optimizer seeding, reproducibility, Pareto non-dominance, and setup-greedy tie tests.
+- **Verification:**
+  - Restored missing test dependencies with pinned manifest packages because the recorded `.venv` was absent.
+  - Focused suite: `20 passed`.
+  - Full suite: `127 passed, 13 warnings` in 5.36 seconds.
+
 ## 2026-12-06 | `[L1-Model]`/`[L3-Algo]` `DEC-11` - Experiment Audit & Revised Westermo Protocol
 - **What was audited:**
   - Reviewed [`src/cost_nsga2.py`](./src/cost_nsga2.py), [`src/baselines.py`](./src/baselines.py), [`src/setup_mapping.py`](./src/setup_mapping.py), [`experiments/run_exp01.py`](./experiments/run_exp01.py), [`experiments/run_westermo_rolling.py`](./experiments/run_westermo_rolling.py), and saved results under [`results/`](./results/).
