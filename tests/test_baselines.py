@@ -58,6 +58,7 @@ def test_setup_greedy_reuses_nearest_component_cluster():
         FAULTS,
     )
     assert set(sequence[:3]) == {"T1", "T2", "T3"}
+    assert set(sequence[:3]) == {"T1", "T2", "T3"}
     assert sorted(sequence) == sorted(TEST_IDS)
 
 

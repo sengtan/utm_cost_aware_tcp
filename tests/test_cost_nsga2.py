@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import pytest
+from itertools import permutations
 
 from src.cost_model import total_makespan
 from src.cost_nsga2 import cost_aware_nsga2, run_cost_aware_nsga2

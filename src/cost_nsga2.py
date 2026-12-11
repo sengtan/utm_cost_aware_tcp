@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 import time
 from typing import Any
 
@@ -31,6 +31,7 @@ class CostAwareNSGA2Result:
     n_generations: int
     crossover: str
     mutation: str
+    initial_sequences: list[list[str]] = field(default_factory=list)
 
     @property
     def sequences(self) -> list[list[str]]:
@@ -154,7 +155,16 @@ def run_cost_aware_nsga2(
     ids = _test_ids(test_ids)
     n_tests = len(ids)
     if n_tests == 0:
-        return CostAwareNSGA2Result([], 0.0, seed, pop_size, n_generations, crossover, mutation)
+        return CostAwareNSGA2Result(
+            [],
+            0.0,
+            seed,
+            pop_size,
+            n_generations,
+            crossover,
+            mutation,
+            [],
+        )
     if pop_size < 2:
         raise ValueError("pop_size must be at least 2")
     if n_generations < 1:
@@ -191,6 +201,19 @@ def run_cost_aware_nsga2(
         )
     if any(cost < 0 for cost in setup_costs.values()):
         raise ValueError("setup costs must be non-negative")
+    heuristic_sequences: list[list[str]] = []
+    if initial_sequences is not None:
+        for candidate in initial_sequences:
+            sequence = list(candidate)
+            if sorted(sequence) != sorted(ids):
+                raise ValueError(
+                    "initial_sequences entries must be complete permutations of test_ids"
+                )
+            if len(sequence) != len(set(sequence)):
+                raise ValueError(
+                    "initial_sequences entries must not contain duplicate test_ids"
+                )
+            heuristic_sequences.append(sequence)
 
     try:
         import numpy as np
@@ -309,6 +332,7 @@ def run_cost_aware_nsga2(
         def __init__(self) -> None:
             super().__init__(2, 2, prob=crossover_prob)
             self.rng = np.random.default_rng(seed)
+            self.rng = np.random.default_rng(seed)
 
         def _do(self, problem: Any, X: Any, **kwargs: Any) -> Any:
             offspring = np.empty_like(X)
@@ -318,7 +342,11 @@ def run_cost_aware_nsga2(
                 if crossover.lower() == "ox":
                     first = _ox_crossover(parent_a, parent_b, self.rng)
                     second = _ox_crossover(parent_b, parent_a, self.rng)
+                    first = _ox_crossover(parent_a, parent_b, self.rng)
+                    second = _ox_crossover(parent_b, parent_a, self.rng)
                 else:
+                    first = _pmx_crossover(parent_a, parent_b, self.rng)
+                    second = _pmx_crossover(parent_b, parent_a, self.rng)
                     first = _pmx_crossover(parent_a, parent_b, self.rng)
                     second = _pmx_crossover(parent_b, parent_a, self.rng)
                 offspring[0, mating_index] = first
@@ -328,6 +356,7 @@ def run_cost_aware_nsga2(
     class PermutationMutation(Mutation):
         def __init__(self) -> None:
             super().__init__()
+            self.rng = np.random.default_rng(seed)
             self.rng = np.random.default_rng(seed)
 
         def _do(self, problem: Any, X: Any, **kwargs: Any) -> Any:
@@ -350,6 +379,10 @@ def run_cost_aware_nsga2(
                         result[row_index, start:end + 1] = (
                             result[row_index, start:end + 1][::-1]
                         )
+                        start, end = sorted((i, j))
+                        result[row_index, start:end + 1] = (
+                            result[row_index, start:end + 1][::-1]
+                        )
             return result
 
     algorithm = NSGA2(
@@ -360,6 +393,25 @@ def run_cost_aware_nsga2(
         sampling=PermutationSampling(),
         eliminate_duplicates=True,
     )
+    rng = np.random.default_rng(seed)
+    initial_population: list[list[int]] = []
+    seen_initial: set[tuple[int, ...]] = set()
+    for sequence in heuristic_sequences:
+        row = tuple(ids.index(test_id) for test_id in sequence)
+        if row not in seen_initial:
+            seen_initial.add(row)
+            initial_population.append(list(row))
+    while len(initial_population) < pop_size:
+        row = tuple(rng.permutation(n_tests).tolist())
+        if row not in seen_initial:
+            seen_initial.add(row)
+            initial_population.append(list(row))
+    initial_population = initial_population[:pop_size]
+
+    minimize_kwargs: dict[str, Any] = {}
+    if heuristic_sequences:
+        minimize_kwargs["X0"] = np.asarray(initial_population, dtype=int)
+
     started = time.perf_counter()
     result = minimize(
         CostAwarePermutationProblem(),
@@ -367,6 +419,7 @@ def run_cost_aware_nsga2(
         ("n_gen", n_generations),
         seed=seed,
         verbose=False,
+        **minimize_kwargs,
     )
     runtime_seconds = time.perf_counter() - started
 
@@ -399,6 +452,7 @@ def run_cost_aware_nsga2(
         n_generations=n_generations,
         crossover=crossover.lower(),
         mutation=mutation.lower(),
+        initial_sequences=heuristic_sequences,
     )
 
 
