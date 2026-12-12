@@ -4,6 +4,49 @@
 
 ---
 
+## 2026-12-13 | `[L4-Thesis]` `THS-02C` - Draft Section 2.5 (Limitations of Existing Approaches)
+- **What was done:**
+  - Replaced the Section 2.5 instruction block in [`docs/drafts/ch2_literature_review.md`](./docs/drafts/ch2_literature_review.md) with plain-language prose covering three evidence-backed limitations: order-independent/static cost assumptions, lack of native setup-cost benchmarks and sensitivity controls, and single-objective bias versus unselected multi-objective Pareto fronts.
+  - Kept Option A (pure literature review) framing by avoiding Chapter 3 ratios (`0.2x / 1.0x / 5.0x`) and keeping citations strictly within the Verified Reference Pack and existing draft.
+- **Verification:** Python check on Section 2.5 prose reported `387` words, `0` em-dashes, and `0` semicolons.
+
+## 2026-12-13 | `[L4-Thesis]` `THS-02C` - Draft Section 2.4 (Comparative Analysis, Option A)
+- **What was done:**
+  - Replaced the Section 2.4 instruction block in [`docs/drafts/ch2_literature_review.md`](./docs/drafts/ch2_literature_review.md) with four plain-language paragraphs introducing `Table 2.3` and `Table 2.4`.
+  - Per user preference (Option A: pure literature review), removed the `"Present Study (Cost-Aware NSGA-II)"` row from `Table 2.3`, removed Chapter 3 specifics (`0.2x/1.0x/5.0x`, synthetic factorial suites, `sys_profile`, `cfg_signature`) from Section 2.4 and `Table 2.4`, and framed `Table 2.4` suitability neutrally (`High` / `Moderate` / `Low`) without semicolons.
+  - Kept citations strictly within the Verified Reference Pack and existing draft, with zero fabricated Chapter 4 results.
+- **Verification:** Python check on Section 2.4 prose reported `392` words, `0` em-dashes, and `0` semicolons.
+
+## 2026-12-13 | `[L4-Thesis]` `THS-02C` - Sync Chapter 2 Markdown with Latest `.docx`
+- **What was done:**
+  - Extracted Chapter 2 from the latest `Cost-Aware-...Modeling.docx` (saved `2026-12-13 01:02`).
+  - Synced Sections `2.1` and `2.3.1` in [`docs/drafts/ch2_literature_review.md`](./docs/drafts/ch2_literature_review.md) to match the user's edited wording in the Word document (while preserving markdown math `$A(T_i)$` / `$A(T_i) \setminus A(T_{i-1})$` and keeping both `Spieker et al. (2017)` and `Strandberg et al. (2017)` properly separated in `Table 2.1`).
+- **Issues flagged in `.docx` (not overwritten):** Table 1 merges `Spieker et al. (2017)` with `Strandberg et al. (2017)`'s SuiteBuilder/Westermo row; minor typos (`Table .`, `AFPDc`, `syntactic`, `APDF`, `and intuitive`).
+
+## 2026-12-12 | `[L4-Thesis]` `THS-02C` - Reorganize and Draft Section 2.3 + Add Writing Rules
+- **What was done:**
+  - Added Section 7 (*Thesis Writing Style Rules*) to [`AGENTS.md`](./AGENTS.md) and Global Instruction #5 in [`docs/drafts/ch2_literature_review.md`](./docs/drafts/ch2_literature_review.md): no em-dashes, no semicolons, and simpler high-school/diploma-level prose while keeping proper technical terms.
+  - Read and integrated details from the three provided PDFs (`2022_Felding`, `2017_Strandberg`, `2024_Torbunova`), added `Felding (2022)` to the Verified Reference Pack and Tables 2.1–2.2.
+  - Checked the 5 extra citations from the old draft notes in the thesis `.docx` reference list: kept `Chen et al. (2023)`, `Garey & Johnson (1979)`, and `Caliebe et al. (2012)`; excluded `Kukolj et al. (2013)` (dated/weak fit) and held out `Majiran (2015)` pending author-name spelling verification (`Marijan`).
+  - Rewrote Section 2.3 in [`docs/drafts/ch2_literature_review.md`](./docs/drafts/ch2_literature_review.md) as `2.3.1` (10-paper 2021–2025 overview), `2.3.2`–`2.3.4` (three focused thematic subsections), and `2.3.5` (Tables 2.1–2.2).
+- **Verification:** Checked Section 2.3 with Python: `0` em-dashes, `0` semicolons, `3,141` words total (including tables). No code or `.docx` files modified.
+
+## 2026-12-12 | `[L4-Thesis]` Plain-Language Revision of Chapter 2 Evaluation Metrics
+- **What was done:**
+  - Revised Section 2.2.2 in [`docs/drafts/ch2_literature_review.md`](./docs/drafts/ch2_literature_review.md) to remove sequence and cumulative-cost symbols while preserving the original APFD and APFDc discussion.
+  - Added the Westermo nightly-testing finding reported by Strandberg et al. (2017): suites could run beyond 8 a.m., require manual stopping, and leave test systems in undefined states.
+  - Replaced shorthand descriptions of the time-budget metrics with plain-language explanations:
+    - Fault recall within the budget: the proportion of faults found before the time limit.
+    - Faults found within the budget: the number of faults found before the time limit.
+  - Retained the previous names, Recall at Budget and Faults at Budget, for technical clarity.
+- **Verification:** Re-read the revised subsection for terminology, structure, and consistency with the full-suite and budget-cutoff convention. No code or experimental results changed.
+
+## 2026-12-12 | `[L4-Thesis]` `THS-02C` - Draft Section 2.2 (Fundamentals of TCP)
+- **What was done:**
+  - Replaced the `2.2` instruction block in [`docs/drafts/ch2_literature_review.md`](./docs/drafts/ch2_literature_review.md) with full drafted prose for `2.2`, `2.2.1` (White-Box vs. Black-Box TCP Constraints), and `2.2.2` (Evaluation Metrics and Time-Budget Formulations).
+  - Preserved all 12 references from the user's prior `2.1.1.1` text, formalized the opening phrasing, added the explicit real-time/hardware BTCP motivation, and integrated APFD, APFDc (noting its order-independent cost limitation), and Recall@Budget/Faults@Budget (`DEC-07`).
+- **Verification:** Reviewed section structure, citations, and alignment with Chapter 2 guardrails. No experimental code or `.docx` files modified.
+
 ## 2026-12-12 | `[L4-Thesis]` `THS-02C` - Draft Chapter 2 Scaffold & Cheaper-Model Authoring Guide
 - **What was done:**
   - Audited existing Chapter 2 in [`thesis/Cost-Aware-Test-Case-Prioritization-for-Hardware-Dependent-Systems-Optimizing-Testing-Efficiency-through-Setup-Time-Modeling_UPDATED.docx`](file:///c:/Users/Brenda/OneDrive/Documents/Dissertation/utm_cost_aware_tcp/thesis/Cost-Aware-Test-Case-Prioritization-for-Hardware-Dependent-Systems-Optimizing-Testing-Efficiency-through-Setup-Time-Modeling_UPDATED.docx) against current project scope (`DEC-01`–`DEC-12`, `EXP-04`, `EXP-05`) and the reference UTM Master's thesis structure (`2.1`–`2.8`, synthesis tables, Gap-to-RO mapping).

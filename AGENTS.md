@@ -58,3 +58,8 @@ We work in two nested cadences:
   - **APFD** & **APFDc:** Standard and cost-cognizant Average Percentage of Faults Detected across the prioritized sequence.
   - **Recall@Budget / Faults@Budget:** Faults detected before hitting time budget $B$ (e.g., 25%, 50%, 75% of unoptimized time).
 - **Reproducibility:** Every stochastic run (Random, NSGA-II) must log fixed random seeds, population size, generations, crossover/mutation rates, and runtime.
+
+## 7. Thesis Writing Style Rules
+- **Punctuation:** Do not use em-dashes or semicolons in drafted thesis prose. Use periods, commas, or shorter sentences instead.
+- **Clarity and Tone:** Write in simple, direct, and easy-to-understand English at a high-school or diploma reading level. Keep proper technical terms whenever they are accurate and appropriate (for example, `black-box TCP`, `sequence-dependent setup cost`, `APFDc`, `NSGA-II`, `Pareto front`).
+- **Paragraph Length:** Prefer short, clear paragraphs so each main idea is easy to follow.
