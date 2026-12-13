@@ -4,6 +4,34 @@
 
 ---
 
+## 2026-12-13 | `[L4-Thesis]` `THS-02D` - Reorganize Chapter 3 Draft into Option A (`3.1`–`3.7`)
+- **What was done:**
+  - Reorganized [`docs/drafts/ch3_methodology.md`](./docs/drafts/ch3_methodology.md) into the agreed 7-section Option A structure (`3.1 Introduction`, `3.2 Research Framework`, `3.3 Dataset and Tools Overview`, `3.4 Proposed Method and Baselines`, `3.5 Experimental Design and Procedure`, `3.6 Evaluation Metrics and Statistical Validation`, `3.7 Chapter Summary`).
+  - Kept ready framework drafts for `3.1`, `3.2` (with `Figure 3.1` and MQF 7 justifications), and `3.7`, renumbered pre-verified `Table 3.1`–`Table 3.5` in order of appearance, and updated cheaper-model authoring instructions for `3.3`–`3.6`.
+  - Updated `THS-02D` description in [`TASKBOARD.md`](./TASKBOARD.md).
+- **Verification:** Python punctuation check confirmed `0` em-dashes and `0` semicolons across the entire file.
+
+## 2026-12-13 | `[L4-Thesis]` `THS-02D` - Draft Chapter 3 Framework & Cheaper-Model Authoring Guide
+- **What was done:**
+  - Read Chapters 1, 2, and existing Chapter 3 from [`thesis/Cost-Aware-Test-Case-Prioritization-for-Hardware-Dependent-Systems-Optimizing-Testing-Efficiency-through-Setup-Time-Modeling.docx`](./thesis/Cost-Aware-Test-Case-Prioritization-for-Hardware-Dependent-Systems-Optimizing-Testing-Efficiency-through-Setup-Time-Modeling.docx), plus [`thesis/UTM-Thesis-Template-v5-2026-Reference.dotx`](./thesis/UTM-Thesis-Template-v5-2026-Reference.dotx) headings and verified reports/code (`DEC-01`–`DEC-12`, `DAT-01`–`DAT-04`, `EXP-04`, `EXP-05`, `requirements.txt`).
+  - Created [`docs/drafts/ch3_methodology.md`](./docs/drafts/ch3_methodology.md) aligned with the UTM template structure (`3.1`, `3.1.1`, `3.1.1.1`, `3.2`, `3.3`): includes global guardrails, drafted framework prose for `3.1`, `3.1.1` (with `Figure 3.1` Mermaid diagram and MQF 7 justifications), and `3.3`, pre-verified tables `Table 3.1`–`Table 3.5`, and section-by-section cheaper-model expansion instructions for Activities A–E and Section `3.2`.
+  - Updated [`TASKBOARD.md`](./TASKBOARD.md) under `THS-02D`.
+- **Verification:** Python punctuation check confirmed zero em-dashes and zero semicolons in all drafted Chapter 3 prose, tables, and `Figure 3.1` diagram labels. Running `.\.venv\Scripts\pytest.exe -q` encountered a collection `ImportError` in `tests/test_westermo_pipeline.py` (`deduplicate_session`), so no test pass count was claimed in Chapter 3 Section `3.2`.
+
+## 2026-12-13 | `[L4-Thesis]` `THS-02C` - Replace Chapter 2 Draft with DOCX Chapter Text
+- **What was done:**
+  - Read the Chapter 2 block from [`thesis/Cost-Aware-Test-Case-Prioritization-for-Hardware-Dependent-Systems-Optimizing-Testing-Efficiency-through-Setup-Time-Modeling.docx`](./thesis/Cost-Aware-Test-Case-Prioritization-for-Hardware-Dependent-Systems-Optimizing-Testing-Efficiency-through-Setup-Time-Modeling.docx).
+  - Replaced the draft, authoring-guide, and instruction text in [`docs/drafts/ch2_literature_review.md`](./docs/drafts/ch2_literature_review.md) with the written Chapter 2 prose and tables extracted from the DOCX.
+  - Preserved Chapter 2 section structure and converted the Word headings and table rows into Markdown.
+- **Verification:** Confirmed the Markdown contains 2.1 through 2.7 headings and the four comparative/research-gap tables, with no remaining draft instructions or replacement-character markers.
+
+## 2026-12-13 | `[L4-Thesis]` `THS-02C` - Draft Sections 2.6 and 2.7 (Research Gaps & Chapter Summary)
+- **What was done:**
+  - Replaced the Section 2.6 instruction block in [`docs/drafts/ch2_literature_review.md`](./docs/drafts/ch2_literature_review.md) with plain-language prose detailing three explicit research gaps (`G1`–`G3`) mapped to `RQ1`–`RQ3` and `RO1`–`RO3` (`Table 2.5`), replacing semicolons in `Table 2.5` with commas.
+  - Replaced the Section 2.7 instruction block with a concise Chapter 2 summary paragraph transitioning directly to Chapter 3.
+  - Marked `THS-02C` complete in [`TASKBOARD.md`](./TASKBOARD.md).
+- **Verification:** Python check reported `389` words for Section 2.6 prose (`411` words including `Table 2.5`) and `174` words for Section 2.7, with `0` em-dashes and `0` semicolons in both sections.
+
 ## 2026-12-13 | `[L4-Thesis]` `THS-02C` - Draft Section 2.5 (Limitations of Existing Approaches)
 - **What was done:**
   - Replaced the Section 2.5 instruction block in [`docs/drafts/ch2_literature_review.md`](./docs/drafts/ch2_literature_review.md) with plain-language prose covering three evidence-backed limitations: order-independent/static cost assumptions, lack of native setup-cost benchmarks and sensitivity controls, and single-objective bias versus unselected multi-objective Pareto fronts.

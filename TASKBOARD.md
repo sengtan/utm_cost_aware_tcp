@@ -16,12 +16,14 @@
   - Source inventory: `docs/thesis_document_inventory.md`.
   - [X] `THS-02A` (Dec 6): Send `SUP-01` alignment note & prepare clean `.docx` from `UTM-Thesis-Template-v5-2026-Reference.dotx` (remove `1.5 Captions / 1.6 Quotation / 1.7 Equation` placeholders).
   - [X] `THS-02B` (Dec 7): Rewrite Chapter 1 (`1.1–1.4.2`, `1.5 Scope`, `1.6 Organization`), generalizing away from hearing-aid/NLP scope.
-  - [ ] `THS-02C` (Dec 8): Update Chapter 2 (`2.1–2.3`), fix Table 1/2 typos/classifications, add RETECS/Westermo/APFDc/NSGA-II & dual research gap *(scaffold, verified tables/citations, and cheaper-model expansion prompts drafted in `docs/drafts/ch2_literature_review.md`)*.
+  - [X] `THS-02C` (Dec 8): Update Chapter 2 (`2.1–2.7`), fix Table 1/2 typos/classifications, add RETECS/Westermo/APFDc/NSGA-II & dual research gap *(drafted in `docs/drafts/ch2_literature_review.md`)*.
     - [X] Plain-language revision of Section 2.2.2: removed sequence-variable notation and explained fault recall within the budget and faults found within the budget..
     - [X] Reorganized and drafted Section 2.3 (`2.3.1` 10-paper overview + `2.3.2`–`2.3.4` thematic subsections + `2.3.5` Tables 2.1–2.2), incorporating `Felding (2022)`, `Strandberg et al. (2017)`, and `Torbunova et al. (2024)` PDFs; verified zero em-dashes and zero semicolons.
     - [X] Drafted Section 2.4 prose and revised `Table 2.3`–`Table 2.4` to focus strictly on existing literature/benchmarks (`392` words, `0` em-dashes, `0` semicolons; no `"Present Study"` row or Ch. 3 specifics).
     - [X] Drafted Section 2.5 (Limitations of Existing Approaches) in `docs/drafts/ch2_literature_review.md` (`387` words, `0` em-dashes, `0` semicolons; Option A pure literature review framing).
-  - [ ] `THS-02D` (Dec 9–10): Rewrite Chapter 3 (`3.1–3.3`), document `DEC-11` Westermo `N/rel=M` protocol, `sys_profile`/`cfg_signature`, `0.2x/1x/5x` regimes, and `3.2 Tools and Platforms`.
+    - [X] Drafted Section 2.6 (Research Gaps and Mapping to Research Objectives, `389` prose words, `Table 2.5`) and Section 2.7 (Chapter Summary, `174` words) in `docs/drafts/ch2_literature_review.md` (`0` em-dashes, `0` semicolons).
+  - [ ] `THS-02D` (Dec 9–10): Rewrite Chapter 3 (`3.1–3.7` Option A), document `DEC-11`/`DEC-12` Westermo `N/rel=M` protocol, `sys_profile`/`cfg_signature`, `0.2x/1x/5x` regimes, and datasets/tools/statistical validation.
+    - [X] Drafted Chapter 3 framework scaffold (`3.1`, `3.2` + `Figure 3.1` + MQF 7 justifications, `3.7`), pre-verified `Table 3.1`–`Table 3.5`, and section-by-section cheaper-model authoring instructions (`3.3`–`3.6`) in `docs/drafts/ch3_methodology.md`.
   - [ ] `THS-02E` (Dec 11): Rewrite Chapter `4.1` (unified pipeline, Eq. 4.1–4.3 + `A1` assumptions, `cost_nsga2`) & `4.2` (verified 5-test analytical proof + Pareto front).
   - [ ] `THS-02F` (Dec 12): Write Chapter `4.3 Result and Discussion` from the prior-only `EXP-04` results (`DEC-12`) + MQF 7 critical reflection; distinguish objective-specific candidate selections from a single deployable trade-off policy.
   - [ ] `THS-02G` (Dec 13): Assemble Chapters 1–4 in UTM `.docx`, run QA checklist, and submit draft to Ts. Dr. Johanna.
