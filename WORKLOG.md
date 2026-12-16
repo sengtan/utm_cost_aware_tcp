@@ -4,6 +4,163 @@
 
 ---
 
+## 2026-12-16 | `[L3-Algo]` / `[L4-Thesis]` `EXP-06` & `THS-02F` - Log Balanced Trade-Off ("Bang-for-Buck") Metrics for Next Semester
+- **What was done:**
+  - Ran diagnostic Python checks on [`results/westermo_exp04_prior_only/exp01_raw_results.csv`](./results/westermo_exp04_prior_only/exp01_raw_results.csv) and [`results/exp05_pareto_knee/exp05_realized_metrics.csv`](./results/exp05_pareto_knee/exp05_realized_metrics.csv) across the `40` detection-eligible Westermo sessions to evaluate how best to quantify balanced makespan-versus-`APFDc` trade-off performance next semester.
+  - Confirmed that a naive raw `realized_apfdc / normalized_makespan` ratio only ranks `nearest-ideal` (`0.6212`) and `geometric-knee` (`0.6113`) above `fault-greedy` (`0.5917`) in the `5.0x` high regime, because unequal numeric spreads (`0.96–1.35` vs `0.50–0.79`) implicitly overweight `APFDc` in `0.2x` and `1.0x`.
+  - Verified three scale-fair multi-objective evaluation methods where `cost-aware-nsga2` already leads across all three setup regimes (`low / medium / high`):
+    1. **Per-suite min-max normalized Euclidean distance to Utopia `(0, 1)` (`d_utopia`, lower is better):** `nearest-ideal` (`0.3851 / 0.4025 / 0.3868`) and `geometric-knee` (`0.4305 / 0.4393 / 0.4261`) rank #1 and #2 in every regime, ahead of `fault-greedy` (`0.5220 / 0.5304 / 0.5310`), `setup-greedy` (`0.5548 / 0.6005 / 0.6450`), `unoptimized` (`0.6149 / 0.6266 / 0.6483`), `cost-unaware-nsga2` `nearest-ideal` (`0.9253 / 0.9485 / 0.9528`), and `random` (`1.1763 / 1.1830 / 1.1801`).
+    2. **2D realized Hypervolume (`HV`, ref `(2.0, 0.0)`, higher is better):** `cost-aware-nsga2` achieves `0.8192 / 0.8067 / 0.8257`, beating `fault-greedy` (`0.7319 / 0.6310 / 0.5169`), `setup-greedy` (`0.5546 / 0.5242 / 0.5180`), `unoptimized` (`0.5057 / 0.5027 / 0.4989`), `cost-unaware-nsga2` (`0.6137 / 0.4399 / 0.2532`), and `random` (`0.4348 / 0.2913 / 0.1342`).
+    3. **Makespan-capped (`predicted_normalized_makespan <= 1.05x`) prior-only selection:** keeps mean realized makespan at `1.0337 / 1.0313 / 1.0226` while lifting mean realized `APFDc` to `0.7012 / 0.6160 / 0.6295` (`Recall@50%`: `0.7831 / 0.6595 / 0.6871`).
+  - Kept all current semester report files unchanged and recorded `EXP-06` + `THS-02F` bullets in [`TASKBOARD.md`](./TASKBOARD.md) for next-semester implementation, `pytest` coverage, and inclusion in Chapters `3.6` and `4.3`–`4.5`.
+
+## 2026-12-16 | `[L4-Thesis]` `THS-03` / `DEC-13` - Draft Short Interim Chapter 5 Placeholder
+- **What was done:**
+  - Read the current Word report [`thesis/Cost-Aware-Test-Case-Prioritization-for-Hardware-Dependent-Systems-Optimizing-Testing-Efficiency-through-Setup-Time-Modeling.docx`](./thesis/Cost-Aware-Test-Case-Prioritization-for-Hardware-Dependent-Systems-Optimizing-Testing-Efficiency-through-Setup-Time-Modeling.docx) across Chapters 1 to 5 and identified outdated proposal-era text in Chapter 5 (`5.1` future-tense proposal framing, `5.2` `"simulation based dataset... inspired by medical device testing"`, and `5.3` `"test steps and CR analysis"`).
+  - Created and refined [`docs/drafts/ch5_conclusion.md`](./docs/drafts/ch5_conclusion.md) retaining the user's original 4-paragraph layout and sentence phrasing across `5.1 Research Outcomes` (`2` paragraphs), `5.2 Contributions to Knowledge` (`1` paragraph), and `5.3 Future Works` (`1` paragraph), while updating content to match Chapters 1 to 4.2 (`A1` active-rig isolation, `cost-aware-nsga2`, `45` Westermo `N` + `M` sessions across `0.2x`/`1.0x`/`5.0x`, prior-only Pareto compromise selection, next-semester tuning/preference-policy continuation, and longer-term HiL/dependency/requirements extensions).
+  - Updated [`TASKBOARD.md`](./TASKBOARD.md) under `THS-03`.
+- **Verification:**
+  - Python check on `docs/drafts/ch5_conclusion.md` confirmed `4` prose paragraphs (`370` prose words), `0` em-dashes, `0` en-dashes, `0` semicolons, and `0` forbidden legacy terms (`medical`, `hearing`, `CR`, `test steps`, `NLP`, `Excel`, `ABB`, `synthetic`).
+
+## 2026-12-16 | `[L4-Thesis]` `THS-02E` / `DEC-13` - Draft Section 4.2.6 (Preliminary Empirical Findings and Expected Outcomes)
+- **What was done:**
+  - Audited all `Table 15` summary cells and `EXP-01`/`EXP-02`/`EXP-05` preliminary findings directly against [`results/exp05_pareto_knee/exp05_summary.csv`](./results/exp05_pareto_knee/exp05_summary.csv), [`results/exp05_pareto_knee/exp05_realized_metrics.csv`](./results/exp05_pareto_knee/exp05_realized_metrics.csv), [`results/westermo_exp04_prior_only/exp01_summary.csv`](./results/westermo_exp04_prior_only/exp01_summary.csv), and [`results/westermo_exp04_prior_only_exp02/exp02_statistical_tests.csv`](./results/westermo_exp04_prior_only_exp02/exp02_statistical_tests.csv).
+  - Corrected one double-rounded cell in `Table 15` (`Medium 1.0x`, `nearest-ideal` mean realized `APFDc`: `0.65784965... -> 0.6578` instead of `0.6579`) and clarified the two-sided direction split on `(low, cost-unaware-nsga2, apfdc)` (`30/40` wins favoring `cost-aware-nsga2` and `1/40` favoring the baseline among `31` Holm-significant differences).
+  - Replaced the Section `4.2.6` scaffold and authoring instructions in [`docs/drafts/ch4_proposed_work.md`](./docs/drafts/ch4_proposed_work.md) with finalized prose and `Table 15`, covering verified prior-only Westermo strengths, compromise behavior (`geometric-knee` vs. `nearest-ideal`, `636 / 1,350` or `47.1%` agreement), honest headroom vs. `unoptimized` and `setup-greedy` under `20 x 20`, and the next-semester continuation roadmap.
+  - Marked `4.2.6` as `DONE` in [`docs/drafts/ch4_proposed_work.md`](./docs/drafts/ch4_proposed_work.md) and marked `THS-02E` complete in [`TASKBOARD.md`](./TASKBOARD.md).
+- **Verification:**
+  - Pandas CSV audit confirmed `n = 450` makespan rows and `n = 400` realized `APFDc` rows per `(setup_regime, policy)` pair, exact four-decimal rounding across all `21 x 4 = 84` `Table 15` cells, and exact `EXP-02` Holm-significant win/loss counts across all `3,075` pairwise comparisons.
+  - Python punctuation and length check confirmed `6` prose paragraphs (`750` prose words, `1,122` total words including `Table 15`) in Section `4.2.6`, with `0` em-dashes, `0` en-dashes, and `0` semicolons across the full file.
+
+## 2026-12-16 | `[L4-Thesis]` `THS-02E` / `DEC-13` - Draft Section 4.2.5 (Analytical Verification and Small-Suite Proof)
+- **What was done:**
+  - Verified the five-test analytical proof (`T1` to `T5`, `C1 = 14 min`, `C2 = 14 min`, `C3 = 10 min`), step traces for Approaches 1 to 3, post-hoc `30 min` and `25%/50%/75%` cutoffs, and exhaustive `120`-permutation Pareto front (`24` minimum-makespan orders at `65 min`, `3` non-dominated Pareto sequences) against [`tests/test_analytical_proof.py`](./tests/test_analytical_proof.py) and [`docs/analytical_proof_sec4_3.md`](./docs/analytical_proof_sec4_3.md).
+  - Replaced the Section `4.2.5` scaffold and authoring instructions in [`docs/drafts/ch4_proposed_work.md`](./docs/drafts/ch4_proposed_work.md) with finalized prose and `Table 12` through `Table 14`.
+  - Updated the Chapter 4 progress tracker in [`docs/drafts/ch4_proposed_work.md`](./docs/drafts/ch4_proposed_work.md) and `THS-02E` in [`TASKBOARD.md`](./TASKBOARD.md).
+- **Verification:**
+  - Ran `.\.venv\Scripts\pytest.exe tests\test_analytical_proof.py -q`: **45 passed in 0.23s**.
+  - Exhaustive Python check confirmed `24` permutations at the `65 min` minimum makespan and `3` exact Pareto-optimal sequences under both unrounded and four-decimal `APFDc`.
+  - Python punctuation and length check confirmed `7` prose paragraphs (`991` prose words, `1,365` total words including `Table 12`–`Table 14`) in Section `4.2.5`, with `0` em-dashes, `0` en-dashes, and `0` semicolons across the full file.
+
+## 2026-12-16 | `[L4-Thesis]` `THS-02E` / `DEC-13` - Refine Section 4.2.1 Prefix Wording and Draft Section 4.2.4
+- **What was done:**
+  - Replaced code-template `rig:<system>` and `parameter:<parameters>` placeholders in Section `4.2.1` (`Table 11` and paragraph 4) of [`docs/drafts/ch4_proposed_work.md`](./docs/drafts/ch4_proposed_work.md) with plain academic phrasing describing source-prefixed `wordNNNN` path tokens, physical rig identifier (`system`), and configuration `parameters`.
+  - Verified prior-only Pareto front extraction and compromise selection rules (`geometric-knee`, `nearest-ideal`, degenerate/no-clear-knee guards) against [`src/pareto_selection.py`](./src/pareto_selection.py).
+  - Replaced the Section `4.2.4` scaffold and authoring instructions in [`docs/drafts/ch4_proposed_work.md`](./docs/drafts/ch4_proposed_work.md) with finalized prose introducing `Figure 3` (Steps 1 to 7), clarifying the strict boundary between prior-only optimization/selection (Steps 1 to 6) and post-selection realized scoring (Step 7), and distinguishing endpoint rules from Pareto compromise rules.
+  - Updated the Chapter 4 progress tracker in [`docs/drafts/ch4_proposed_work.md`](./docs/drafts/ch4_proposed_work.md) and `THS-02E` in [`TASKBOARD.md`](./TASKBOARD.md).
+- **Verification:**
+  - Python check confirmed removal of `rig:<` / `parameter:<` in Section `4.2.1`, `3` prose paragraphs (`317` prose words, `411` total words including `Figure 3`) in Section `4.2.4`, and `0` em-dashes, `0` en-dashes, and `0` semicolons (`0` em-dashes and `0` semicolons across the full file).
+
+## 2026-12-16 | `[L4-Thesis]` `THS-02E` / `DEC-13` - Draft Section 4.2.3 (Cost-Aware NSGA-II Algorithm Design)
+- **What was done:**
+  - Verified `cost-aware-nsga2` implementation details in [`src/cost_nsga2.py`](./src/cost_nsga2.py) and `cost-unaware-nsga2` contrast in [`src/baselines.py`](./src/baselines.py), plus `1,350`-run Westermo runtime and Pareto front counts directly from `results/westermo_exp04_prior_only/exp01_raw_results.csv`.
+  - Replaced the Section `4.2.3` scaffold and authoring instructions in [`docs/drafts/ch4_proposed_work.md`](./docs/drafts/ch4_proposed_work.md) with finalized prose covering bi-objective minimization $(\text{TotalTime}(L), -\text{APFD}_c(L))$, permutation encoding/repair/deduplication, `OX (0.9)` and `inversion (1/N)` operators, persistent seeded RNG, heuristic seeding (`unoptimized`, `setup-greedy`, `fault-greedy`), contrast with `cost-unaware-nsga2`, and verified `1,350`-run Westermo computational feasibility (`0.4289 s` mean, `0.4083 s` median, `1.1692 s` max across `N = 56` to `398` tests).
+  - Updated the Chapter 4 progress tracker in [`docs/drafts/ch4_proposed_work.md`](./docs/drafts/ch4_proposed_work.md) and `THS-02E` in [`TASKBOARD.md`](./TASKBOARD.md).
+- **Verification:**
+  - CSV audit on `results/westermo_exp04_prior_only/exp01_raw_results.csv` confirmed `1,350` runs, `N = 56` to `398`, `3` to `20` Pareto solutions per run (`12.0` median, `12.54` mean), and wall-clock runtime `0.4289 s` mean, `0.4083 s` median, `1.1692 s` max.
+  - Python punctuation and length check confirmed `4` paragraphs and `427` words in Section `4.2.3`, with `0` em-dashes, `0` en-dashes, and `0` semicolons (`0` em-dashes and `0` semicolons across the full file).
+
+## 2026-12-16 | `[L4-Thesis]` `THS-02E` / `DEC-13` - Update Chapter 4 Outline & Handoff Context for New Window
+- **What was done:**
+  - Updated the Chapter 4 outline and live progress table at the top of [`docs/drafts/ch4_proposed_work.md`](./docs/drafts/ch4_proposed_work.md) under `DEC-13` (pure Westermo + setup-model augments): marked `4.1`, `4.2` bridge, `4.2.1` (`Figure 2`, `Table 11`), and `4.2.2` (`Eq. (4.1)`–`Eq. (4.4)`) as `DONE`, and queued `4.2.3`, `4.2.4` (`Figure 3`), `4.2.5` (`Table 12`–`Table 14`), and `4.2.6` (`Table 15`) as the remaining subsections to draft.
+  - Updated `Section 3 (Data & Scope Policy)` in [`AGENTS.md`](./AGENTS.md) and `THS-02E` in [`TASKBOARD.md`](./TASKBOARD.md) to reflect `DEC-13` so any new conversation window automatically inherits the Westermo-only thesis scope.
+- **Verification:**
+  - Verified `0` em-dashes and `0` semicolons in `docs/drafts/ch4_proposed_work.md`, and confirmed Word `.docx` numbering continuity (`Chapter 3` ends at `Figure 1` and `Table 10`, so `Chapter 4` uses `Figure 2`–`Figure 3` and `Table 11`–`Table 15`).
+
+## 2026-12-15 | `[L4-Thesis]` `DEC-13` / `THS-02E` - Align Chapter 2 Gaps/Table 5, Refine Ch. 3 & 4.1, and Draft Section 4.2.2
+- **What was done:**
+  - Audited report progress across the Word `.docx` (`Chapters 1`–`4`) and Markdown drafts (`docs/drafts/ch2_literature_review.md`, `ch3_methodology.md`, `ch4_proposed_work.md`).
+  - Updated [`docs/drafts/ch2_literature_review.md`](./docs/drafts/ch2_literature_review.md): added explicit `Table 1` caption line, fixed `2.5.3` heading level, aligned `2.6.3 Gap 3` to chronological setup-regime sensitivity on Westermo (matching Chapter 1 `RO3` and `DEC-13`), fixed the duplicated `G2` row and `G3` wording in `Table 5`, and cleaned minor grammar typos.
+  - Refined [`docs/drafts/ch3_methodology.md`](./docs/drafts/ch3_methodology.md): added explicit `3.1`–`3.7` section numbers matching Word's outline numbering, restored the full multi-bullet `Figure 1` Activities/Outcome diagram matching `artifacts.pptx` under `DEC-13` Westermo-only scope, and tightened ABB arbitrary-identifier-proxy exclusion phrasing, singular dataset reference, standalone setup sum wording, and Section `3.7` bridge to Chapter 4.
+  - Finalized Section `4.1` and the Section `4.2` bridge, and drafted Section `4.2.2` (Sequence-Dependent Hardware Setup Cost Model, Equations `(4.1)`–`(4.4)`, symbol definitions, and `A1` active-rig isolation + folded-teardown justifications) in [`docs/drafts/ch4_proposed_work.md`](./docs/drafts/ch4_proposed_work.md).
+  - Updated [`TASKBOARD.md`](./TASKBOARD.md) under `THS-02E`.
+- **Verification:**
+  - Ran Python punctuation check across `ch2_literature_review.md`, `ch3_methodology.md`, and `ch4_proposed_work.md`: `0` em-dashes and `0` semicolons in all three files (`524` words in Section `4.2.2`).
+
+## 2026-12-15 | `[L4-Thesis]` `DEC-13` / `THS-02E` - Align Chapters 3 and 4 to Pure Westermo + Setup Augments
+- **What was done:**
+  - Recorded `DEC-13` in [`DECISIONS.md`](./DECISIONS.md) focusing Chapters 3 and 4 purely on the Westermo dataset and its setup-model augmentations (`cfg_signature`, `sys_profile`, `0.2x`/`1.0x`/`5.0x` calibration).
+  - Updated [`docs/drafts/ch3_methodology.md`](./docs/drafts/ch3_methodology.md) (`Figure 1`, Sections `3.1`–`3.5`, `3.7`, and `Table 6`) to remove ABB Robotics and synthetic testbeds as active evaluation benchmarks while keeping a concise explanation in Sections `3.2`–`3.3` of why ABB, synthetic suites, and software-only datasets were considered and excluded.
+  - Updated [`docs/drafts/ch4_proposed_work.md`](./docs/drafts/ch4_proposed_work.md) (`Global Guardrails`, `4.2.1` prose/`Figure 2`/`Table 11`, `4.2.2` notes, and `4.2.6` findings/roadmap) to reflect the Westermo-only scope.
+  - Updated [`TASKBOARD.md`](./TASKBOARD.md).
+- **Verification:**
+  - Python punctuation check confirmed `0` em-dashes and `0` semicolons in both `docs/drafts/ch3_methodology.md` and `docs/drafts/ch4_proposed_work.md`.
+
+## 2026-12-15 | `[L4-Thesis]` `THS-02E` - Draft Section 4.2.1 (Unified Data Pipeline and Black-Box Schema)
+- **What was done:**
+  - Replaced the Section `4.2.1` scaffold and authoring instructions in [`docs/drafts/ch4_proposed_work.md`](./docs/drafts/ch4_proposed_work.md) with finalized prose introducing `Figure 2` and `Table 11`.
+  - Documented the unified black-box schema `(test_id, A(T_i), R(T_i), p(T_i))` and `S(c)` across Westermo (`N` + `M`, `cfg_signature`, `sys_profile`, three-level prior-only fallback, `0.2x`/`1.0x`/`5.0x` calibration, and retrospective final-valid-run disclosure), ABB Robotics (`Name mod 16` proxy clusters), and the `81` synthetic factorial suites.
+  - Updated [`TASKBOARD.md`](./TASKBOARD.md) under `THS-02E`.
+- **Verification:**
+  - Ran Python check on Section `4.2.1` and `docs/drafts/ch4_proposed_work.md`: `742` words in Section `4.2.1` (including `Figure 2` and `Table 11`), `0` em-dashes, and `0` semicolons across both Section `4.2.1` and the full file.
+
+## 2026-12-14 | `[L4-Thesis]` `THS-02E` - Draft Chapter 4 (`4.1`–`4.2`) Frame, Pre-Verified Content, and Cheaper-Model Guide
+- **What was done:**
+  - Created [`docs/drafts/ch4_proposed_work.md`](./docs/drafts/ch4_proposed_work.md) scoped strictly to `4.1` (Introduction) and `4.2` (`4.2.1`–`4.2.6` Proposed Work, Analytical Verification, Preliminary Findings, and Expected Next-Semester Outcomes), continuing sequential dissertation numbering from Chapter 3 (`Figure 2`–`Figure 3`, `Table 11`–`Table 15`, `Eq. (4.1)`–`Eq. (4.4)`).
+  - Included Global Guardrails (`DEC-01`–`DEC-12`, zero em-dashes, zero semicolons, high-school/diploma-level English), a ready `4.1` framework draft, Mermaid architecture/flow diagrams, verified equations `(4.1)`–`(4.4)`, the verified 5-test analytical proof (`tests/test_analytical_proof.py`), `EXP-04` prior-only runtime and `EXP-02`/`EXP-05`/`EXP-03` preliminary findings, and section-by-section `[INSTRUCTIONS FOR CHEAPER MODEL]` blocks.
+  - Updated [`TASKBOARD.md`](./TASKBOARD.md) to reflect completion of `THS-02D` and the `THS-02E` scaffold milestone.
+- **Verification:**
+  - Ran `.\.venv\Scripts\pytest.exe tests\test_analytical_proof.py -q`: **45 passed in 0.15s**.
+  - Verified runtime and summary numbers directly against `results/westermo_exp04_prior_only/exp01_raw_results.csv`, `results/westermo_exp04_prior_only_exp02/exp02_summary.csv`, `results/exp05_pareto_knee/exp05_summary.csv`, `results/exp05_pareto_knee/exp05_realized_metrics.csv`, and `results/synthetic_sensitivity/synthetic_factor_effects.md`.
+  - Ran Python punctuation check on `docs/drafts/ch4_proposed_work.md`: `316` lines, `4,884` words, `0` em-dashes, and `0` semicolons.
+
+## 2026-12-14 | `[L4-Thesis]` `THS-02D` - Synchronize Chapter 3 Markdown with the Written DOCX
+- **What was done:**
+  - Read the actual Chapter 3 text and tables from [`thesis/Cost-Aware-Test-Case-Prioritization-for-Hardware-Dependent-Systems-Optimizing-Testing-Efficiency-through-Setup-Time-Modeling.docx`](./thesis/Cost-Aware-Test-Case-Prioritization-for-Hardware-Dependent-Systems-Optimizing-Testing-Efficiency-through-Setup-Time-Modeling.docx).
+  - Replaced the prior scaffold and authoring instructions in [`docs/drafts/ch3_methodology.md`](./docs/drafts/ch3_methodology.md) with the written methodology chapter.
+  - Preserved the report's current table numbering for Tables 6–10, the six-phase framework, prior-only Westermo procedure, synthetic sensitivity design, and statistical validation protocol.
+- **Verification:** Confirmed the Markdown contains the Introduction, Research Framework, Dataset and Tools Overview, Proposed Method and Baselines, Experimental Design and Procedure, Evaluation Metrics and Statistical Validation, and Summary sections.
+
+## 2026-12-14 | `[L4-Thesis]` `THS-02D` - Finalize Section 3.7 Chapter Summary
+- **What was done:**
+  - Replaced the Section 3.7 framework draft marker and authoring instructions in [`docs/drafts/ch3_methodology.md`](./docs/drafts/ch3_methodology.md) with finalized summary prose.
+  - Summarized the six-phase black-box methodology across Sections 3.2 through 3.6 and bridged to `CHAPTER 4`.
+  - Recorded Section 3.7 as complete under `THS-02D` in [`TASKBOARD.md`](./TASKBOARD.md).
+- **Verification:** Python check on Section 3.7 confirmed `129` words, `0` em-dashes, and `0` semicolons (`0` em-dashes and `0` semicolons across the entire file).
+
+## 2026-12-14 | `[L4-Thesis]` `THS-02D` - Draft Section 3.6 Evaluation Metrics and Statistical Validation
+- **What was done:**
+  - Replaced the Section 3.6 authoring scaffold and instruction block in [`docs/drafts/ch3_methodology.md`](./docs/drafts/ch3_methodology.md) with final methodology prose introducing `Table 3.5`.
+  - Documented makespan, normalized makespan, sequence-aware `APFDc`, post-hoc `Recall@25%/50%/75%` (complete-step fit rule), and wall-clock runtime, plus the `3,075`-comparison `EXP-02` matrix (`135` makespan suites and `120` detection suites across `5` baselines), Wilcoxon signed-rank vs. Mann-Whitney U tests, Holm step-down correction, Vargha-Delaney $\hat{A}_{12}$, deterministic-baseline power limits, zero-failure exclusion, and rig/history dependence caveats.
+  - Recorded Section 3.6 as complete under `THS-02D` in [`TASKBOARD.md`](./TASKBOARD.md).
+- **Verification:** Python check on Section 3.6 confirmed `4` paragraphs, `295` prose words, `0` em-dashes, and `0` semicolons (`0` em-dashes and `0` semicolons across the entire file).
+
+## 2026-12-14 | `[L4-Thesis]` `THS-02D` - Draft Section 3.5 Experimental Design and Procedure
+- **What was done:**
+  - Replaced the Section 3.5 authoring scaffold and instruction block in [`docs/drafts/ch3_methodology.md`](./docs/drafts/ch3_methodology.md) with final methodology prose.
+  - Walked through Steps 1 to 7 of the chronological Westermo `N` and `M` experimental procedure (`45` sessions, `9` rigs, `8,558` raw instances, `8,276` unique valid instances, `5` zero-failure sessions, `40` detection-eligible sessions, `99.5%` exact prior history, `0.2x / 1.0x / 5.0x` regimes, `135` suites, `10` seeds `42` to `51`, `24,142` raw rows, `1,350` Pareto fronts), clearly separating prior-only selection from post-selection realized scoring (`DEC-12`), disclosing the retrospective final-valid-run filter, and distinguishing objective-specific endpoints from geometric-knee and nearest-ideal compromise rules (`EXP-05`).
+  - Added a concise closing paragraph on the secondary `81`-suite synthetic sensitivity matrix (`EXP-03`).
+  - Recorded Section 3.5 as complete under `THS-02D` in [`TASKBOARD.md`](./TASKBOARD.md).
+- **Verification:** Python check on Section 3.5 confirmed `6` paragraphs, `528` words, `0` em-dashes, and `0` semicolons.
+
+## 2026-12-14 | `[L4-Thesis]` `THS-02D` - Draft Section 3.4 Proposed Method and Baselines
+- **What was done:**
+  - Replaced the Section 3.4 authoring scaffold and instruction block in [`docs/drafts/ch3_methodology.md`](./docs/drafts/ch3_methodology.md) with final methodology prose.
+  - Described the black-box test representation, Exclusive Active-Rig Isolation with Folded Teardown assumption, complete-permutation scope, cost-aware NSGA-II encoding and operators, heuristic seeding, and the five baseline approaches.
+  - Clarified that test-to-test blocking dependencies and NLP extraction remain outside scope.
+- **Verification:** Section 3.4 final prose contains 6 paragraphs. The pre-verified `Table 3.3` and `Table 3.4` remain unchanged.
+
+## 2026-12-14 | `[L4-Thesis]` `THS-02D` - Draft Section 3.3 Dataset and Tools Overview
+- **What was done:**
+  - Replaced the Section 3.3 scaffold and authoring instructions in [`docs/drafts/ch3_methodology.md`](./docs/drafts/ch3_methodology.md) with final prose for the primary Westermo benchmark, secondary ABB benchmarks, synthetic factorial testbed, and software and hardware environment.
+  - Kept the chronological Westermo protocol, prior-only ranking boundary, deterministic component mapping, proxy and synthetic limitations, and verified package versions visible in the existing tables.
+  - Updated [`TASKBOARD.md`](./TASKBOARD.md) to record Section 3.3 as complete under `THS-02D`.
+- **Verification:** Section 3.3 prose contains 378 words across five paragraphs, with zero em-dashes, zero semicolons, and no prohibited data-source or text-extraction references.
+
+## 2026-12-14 | `[L4-Thesis]` `THS-02D` - Finalize Section 3.2 Research Framework
+- **What was done:**
+  - Replaced the Section 3.2 draft marker and authoring instructions in [`docs/drafts/ch3_methodology.md`](./docs/drafts/ch3_methodology.md) with final framework prose around `Figure 3.1`.
+  - Explained the phase-to-objective mapping and justified benchmark selection, permutation NSGA-II, prior-only Pareto candidate selection, and non-parametric statistical validation.
+  - Recorded the completed Section 3.2 subtask under `THS-02D` in [`TASKBOARD.md`](./TASKBOARD.md).
+- **Verification:** Checked that Section 3.2 contains all four required methodological justifications, matches the DEC-12 prior-only rule, and contains no em-dashes or semicolons.
+
+## 2026-12-14 | `[L4-Thesis]` `THS-02D` - Restructure Figure 3.1 Activities and Outcomes
+- **What was done:**
+  - Updated `Figure 3.1` in [`docs/drafts/ch3_methodology.md`](./docs/drafts/ch3_methodology.md) to show six phase panels, each with distinct Activities and Outcome boxes and arrows showing the handoff between phases.
+  - Kept the content aligned with the prior-only setup calibration and Pareto-candidate selection protocol.
+  - Added the diagram structure to the Section 3.2 authoring guidance and recorded this completed item under `THS-02D` in [`TASKBOARD.md`](./TASKBOARD.md).
+- **Verification:** Checked that all six phases contain both Activities and Outcome labels, the phase handoffs are ordered, and no em-dashes or semicolons were introduced in the updated diagram or note.
+
 ## 2026-12-13 | `[L4-Thesis]` `THS-02D` - Reorganize Chapter 3 Draft into Option A (`3.1`–`3.7`)
 - **What was done:**
   - Reorganized [`docs/drafts/ch3_methodology.md`](./docs/drafts/ch3_methodology.md) into the agreed 7-section Option A structure (`3.1 Introduction`, `3.2 Research Framework`, `3.3 Dataset and Tools Overview`, `3.4 Proposed Method and Baselines`, `3.5 Experimental Design and Procedure`, `3.6 Evaluation Metrics and Statistical Validation`, `3.7 Chapter Summary`).

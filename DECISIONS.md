@@ -222,3 +222,14 @@ The following criteria guided benchmark selection:
   3. For each per-seed, per-metric comparison, select the candidate by its corresponding prior-estimate score (minimum predicted makespan or maximum predicted APFDc/Recall), then evaluate that selected sequence using target-session outcomes and durations.
   4. Label these as separate objective-specific selections, not a single combined-utility or deployed policy. A fixed operating preference/threshold requires separate predeclared validation.
 - **Consequences:** The revised `EXP-04` outputs distinguish prior-only candidate selection from realized evaluation. Target durations and verdict values do not enter setup-cost or candidate-score calculations. The existing `DEC-11` final-valid-run filter still uses target result codes to define retrospectively evaluated instances; this benchmark curation is not a deployable pre-execution test-suite selection mechanism.
+
+---
+
+## DEC-13: Pure Westermo + Setup-Model Augment Scope for Chapters 3 and 4
+- **Date:** 2026-12-15
+- **Status:** Accepted (supersedes `DEC-04` and `DEC-06` for the thesis evaluation scope)
+- **Context:** Under `DEC-11` and `DEC-12`, the primary empirical evaluation shifted to chronological Westermo `(system, jid)` sessions with deterministic configuration-based setup augments (`cfg_signature`, `sys_profile`) and prior-only `0.2x / 1.0x / 5.0x` calibration. ABB Robotics (`Name mod 16`) lacked native setup metadata and was never re-run under `DEC-11`/`DEC-12`, and synthetic suites rely on assumed generative distributions rather than real industrial CI logs.
+- **Decision:**
+  1. Focus the dissertation methodology (`CHAPTER 3`) and proposed work (`CHAPTER 4`) purely on the **Westermo Test Results Dataset** with its setup-model augmentations.
+  2. Retain a concise justification in `CHAPTER 3` (`Section 3.2` and `Section 3.3`) explaining why ABB Robotics, synthetic testbeds, and software-only benchmarks (`Google GSDTSR`, `SDC-Scissor`, `SIR`, `Defects4J`) were considered and excluded from the evaluation.
+  3. Archive earlier ABB and synthetic code/results in the repository without referencing them as active evaluation benchmarks in the thesis text.

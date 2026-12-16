@@ -24,7 +24,7 @@ Common TCP techniques are categorized based on their underlying principles and t
 
 - History-based prioritization: This approach leverages historical test execution data, such as past fault detection rates, defect severity, or frequency of changes in associated code, to assign priorities, giving higher precedence to test cases that have previously uncovered defects (Jiang, Chan, & Tse, 2015).
 
-- Cost-based prioritization: This technique explicitly incorporates economic factors associated with test execution, defect detection, or other project costs when assigning priorities, aiming to maximum value with available resources and economic constraints (Parashar, Kalia, & Bhatia, 2012).
+- Cost-based prioritization: This technique explicitly incorporates economic factors associated with test execution, defect detection, or other project costs when assigning priorities, aiming to maximize value with available resources and economic constraints (Parashar, Kalia, & Bhatia, 2012).
 
 
 ### 2.2.1 White-Box vs. Black-Box TCP Constraints
@@ -42,14 +42,14 @@ WTCP has been the subject of extensive research, demonstrating notable results a
 
 Evaluating the effectiveness of a prioritized test suite requires metrics that capture how quickly faults are detected across the execution sequence. The most widely adopted baseline metric is Average Percentage of Faults Detected (APFD) (Mahapatra & Tripathy, 2013), which measures the weighted average of the percentage of faults detected over the progression of the test suite. While APFD provides an intuitive, order-sensitive summary on a normalized scale from 0 to 1, it implicitly assumes that every test case takes the same amount of time and that all faults carry equal severity.
 
-To address different test durations, cost-cognizant APFD (APFDc) was introduced by weighting fault detection against the cost of executing the tests (Elbaum, Malishevsky, & Rothermel, Incorporating Varying Test Costs and Fault Severities into Test Case Prioritization, 2001). Under APFDc, detecting a fault earlier in terms of cumulative execution cost produces a higher score than detecting the same fault after expensive test. However, standard APFDc commonly treats each test cost as a fixed and independent of the test order. In hardware-dependent systems, this assumption does not hold because the cost of running a test depends on the hardware setup transition from the preceding test, where reusing active hardware components reduces setup overhead whereas switching configurations adds sequence-dependent cost. Evaluating hardware-dependent TCP therefore requires sequence-dependent step costs, combining incremental setup time and per-test runtime, to be used as the cumulative cost when calculating APFDc.
+To address different test durations, cost-cognizant APFD (APFDc) was introduced by weighting fault detection against the cost of executing the tests (Elbaum, Malishevsky, & Rothermel, Incorporating Varying Test Costs and Fault Severities into Test Case Prioritization, 2001). Under APFDc, detecting a fault earlier in terms of cumulative execution cost produces a higher score than detecting the same fault after an expensive test. However, standard APFDc commonly treats each test cost as fixed and independent of the test order. In hardware-dependent systems, this assumption does not hold because the cost of running a test depends on the hardware setup transition from the preceding test, where reusing active hardware components reduces setup overhead whereas switching configurations adds sequence-dependent cost. Evaluating hardware-dependent TCP therefore requires sequence-dependent step costs, combining incremental setup time and per-test runtime, to be used as the cumulative cost when calculating APFDc.
 
 Finally, while TCP formally produces a complete ordering of all test cases without discarding any test, practical regression windows may stop execution once a finite time or resource limit is exhausted. For example, a limit may be set at one quarter, one half, or three quarters of the time needed to run the original, unoptimized suite. This limitation is illustrated by the Westermo experience, where nightly test suites grew as more functions and test cases were implemented, and Westermo reported that the suites eventually did not finish until after 8 a.m., when the Westermo work day began. The teams sometimes stopped the suites manually, creating additional labour and sometimes leaving the test systems in undefined states (Strandberg, Afzal, Ostrand, Weyuker, & Sundmark, 2017). Test durations also varied widely, ranging from 12 seconds to 37 minutes in the reported first-quarter 2014 statistics. Time-budgeted evaluation can therefore report two complementary results. Fault recall within the budget, (Recall@Budget), measures the proportion of all faults that were detected before the limit was reached, while faults found within the budget, (Fault@Budget), reports the absolute number detected before the limit was reached. Together, total testing time, APFD, sequence-aware APFDc, Recall@Budget and Fault@Budget evaluate both full-suite efficiency and early fault detection under realistic operational deadlines.
 
 
 ## 2.3 State-of-the-Art in Test Case Prioritization
 
-This section reviews existing research on Test Case Prioritization (TCP) in two parts. First, Section 2.3.1 gives a broad overview of 10 recent studies published between 2021 and 2025 to show the range of current methods. Next, Sections 2.3.2, 2.3.3, and 2.3.4 zoom into three focused themes that directly supports this research. These themes are embedded and industrial continuous integration (CI) TCP, configuration-aware and cost-cognizant TCP, and multi-objective evolutionary TCP using NSGA-II with Pareto compromise selection. Finally, Section 2.3.5 summarizes the surveyed studies in Table 1 and Table 2.
+This section reviews existing research on Test Case Prioritization (TCP) in two parts. First, Section 2.3.1 gives a broad overview of 10 recent studies published between 2021 and 2025 to show the range of current methods. Next, Sections 2.3.2, 2.3.3, and 2.3.4 zoom into three focused themes that directly support this research. These themes are embedded and industrial continuous integration (CI) TCP, configuration-aware and cost-cognizant TCP, and multi-objective evolutionary TCP using NSGA-II with Pareto compromise selection. Finally, Section 2.3.5 summarizes the surveyed studies in Table 1 and Table 2.
 
 
 ### 2.3.1 Overview of Recent TCP Studies (2021 to 2025)
@@ -111,6 +111,8 @@ Finally, a multi-objective algorithm does not output a single test order. Instea
 ### 2.3.5 Summary of Surveyed Literature
 
 Table 1 summarizes the algorithms, prioritization factors, datasets, and evaluation metrics of the surveyed studies, including both the 10 recent studies from Section 2.3.1 and the focused foundational and industrial papers from Sections 2.3.2 to 2.3.4. Table 2 classifies each study by visibility (white-box or black-box) and system domain (software or embedded/industrial).
+
+**Table 1: Recent and Foundational Literature Related to Test Case Prioritization**
 
 | Author | Algorithm / Methodology | Prioritization Factor | Dataset | Evaluation Metric |
 | --- | --- | --- | --- | --- |
@@ -190,7 +192,7 @@ By contrast, Westermo, introduced by (Strandberg, The Westermo test results data
 | Westermo (Strandberg, The Westermo test results data set, 2022), (Torbunova, Strandberg, & Porres, 2024) | Industrial networked embedded systems | Execution duration (oduration), pass / fail / invalid / unmappable verdicts, system, path, parameters | No (requires transparent metadata derivation) | High: Real rig, path, and parameter metadata supports black-box setup-component modelling |
 | ABB Paint Control & IOF/ROL (Spieker, Gotlieb, Marijan, & Mossige, 2017) | Industrial robotics automation | Per-cycle durations, pass / fail verdicts, numeric test Name | No (requires proxy clustering) | Moderate: Industrial robotics logs enable comparison with RETECS and CI studies |
 | Google GSDTSR (Elbaum, Rothermel, & Penix, Techniques for Improving Regression Testing in Continuous Integration Development Environments, 2014) | Cloud / web software CI | Execution duration, verdicts | No | Low: Pure software CI, lacks physical hardware rig setup |
-| SDC-Scissor ( (Khatiri, Birchler, Derakhshanfar, Panichella, & Panichella, 2023) | Virtual self-driving simulation | Road geometry features, simulation verdicts | No | Low: Virtual simulation only, no physical rig component swapping |
+| SDC-Scissor (Khatiri, Birchler, Derakhshanfar, Panichella, & Panichella, 2023) | Virtual self-driving simulation | Road geometry features, simulation verdicts | No | Low: Virtual simulation only, no physical rig component swapping |
 | SIR / Defects4J (Epitropakis, Yoo, Harman, & Burke, 2015) | General Java/C software | Source code, coverage, mutants | No | Low: Pure software and typically white-box |
 
 
@@ -209,9 +211,9 @@ Most cost-cognizant TCP methods and metrics treat each test case as having a fix
 Public industrial benchmarks provide realistic execution logs, but they do not separate physical setup and teardown time from test execution time. Both the Westermo dataset (Strandberg, The Westermo test results data set, 2022) and the ABB Paint Control and IOF/ROL datasets (Spieker, Gotlieb, Marijan, & Mossige, 2017) record total run durations and verdicts without isolating component-level switching costs. In addition, many studies evaluate algorithms on pooled test lists or under a single cost setting. They rarely examine how prioritization performance shifts when hardware setup overhead varies from low to high relative to test execution time, or when decisions must rely strictly on prior chronological history.
 
 
-## Single-Objective Bias and Unselected Multi-Objective Fronts
+### 2.5.3 Single-Objective Bias and Unselected Multi-Objective Fronts
 
-Single-objective heuristics tend to favor one goal at the expense of the other. A fault-greedy rule may find likely failures early while triggering expensive setup switches, whereas a setup-greedy rule may reduce switching time while delaying important fault-revealing tests. Multi-objective evolutionary TCP studies, including (Epitropakis, Yoo, Harman, & Burke, 2015), (Wang, Ali, Yue, Bakkeli, & Liaaen, 2016), and the survey by (Bajaj & Sangwan, 2019), address this conflict by generating Pareto fronts of trade-off solutions. However, they typically report aggregate fronts without testing how a single candidate should be picked before execution. In practice, future test verdicts and actual durations are unknown beforehand, so evaluating prior-only candidate selection such as knee or compromise points (Branke, Deb, Dierolf, & Osswald, 2004) on unseen sessions remains underexplored. Table 2.5 summarizes the three research gaps and their direct mapping to the research questions and objectives of this study.
+Single-objective heuristics tend to favor one goal at the expense of the other. A fault-greedy rule may find likely failures early while triggering expensive setup switches, whereas a setup-greedy rule may reduce switching time while delaying important fault-revealing tests. Multi-objective evolutionary TCP studies, including (Epitropakis, Yoo, Harman, & Burke, 2015), (Wang, Ali, Yue, Bakkeli, & Liaaen, 2016), and the survey by (Bajaj & Sangwan, 2019), address this conflict by generating Pareto fronts of trade-off solutions. However, they typically report aggregate fronts without testing how a single candidate should be picked before execution. In practice, future test verdicts and actual durations are unknown beforehand, so evaluating prior-only candidate selection such as knee or compromise points (Branke, Deb, Dierolf, & Osswald, 2004) on unseen sessions remains underexplored.
 
 
 ## 2.6 Research Gaps and Mapping to Research Objectives
@@ -229,21 +231,22 @@ Existing black-box TCP models treat each test case as having a static, order-ind
 Multi-objective evolutionary TCP using NSGA-II has not been systematically adapted to jointly minimize sequence-dependent total makespan and maximize cost-cognizant fault detection (APFDc). In addition, existing multi-objective TCP studies rarely evaluate strict prior-only candidate and knee selection where target test verdicts and actual durations are withheld before execution. This algorithmic gap motivates RQ2 (how multi-objective TCP algorithms, specifically NSGA-II, can be adapted to leverage this cost model to minimize total testing time while maximizing fault detection) and RO2 (to adapt NSGA-II using the formulated cost model to jointly minimize total makespan and maximize APFDc).
 
 
-### 2.6.3 Gap 3: Controlled Multi-Benchmark and Sensitivity Evidence
+### 2.6.3 Gap 3: Chronological Setup-Regime Sensitivity Evidence on Industrial Sessions
 
-Because public industrial benchmarks omit native component setup times, there is a lack of controlled, multi-benchmark empirical evidence quantifying when cost-aware multi-objective TCP outperforms random, greedy, and cost-unaware baselines. Existing evaluations seldom combine chronological industrial sessions (such as Westermo), robotics comparability suites (such as ABB Paint Control and IOF/ROL), and factorial synthetic testbeds across varying setup-to-execution ratios. This empirical gap motivates RQ3 (how effective and efficient the proposed cost-aware TCP is compared to random ordering and traditional cost-unaware or greedy TCP approaches) and RO3 (to empirically evaluate the proposed cost-aware NSGA-II against random, greedy, and cost-unaware baselines using augmented public industrial benchmarks and a controlled synthetic testbed).
+Because public industrial benchmarks omit native component setup times, there is a lack of leakage-free chronological evidence quantifying when cost-aware multi-objective TCP outperforms recorded, random, greedy, and cost-unaware baselines across varying setup-to-execution cost regimes. Existing industrial evaluations such as Westermo studies rely on static test durations or pooled test lists without evaluating how sequence-dependent setup overhead shifts trade-off performance from low to high setup-cost scenarios under strict prior-history calibration. This empirical gap motivates RQ3 (how effective the proposed cost-aware TCP approach is in balancing makespan, cost-cognizant fault detection (APFDc), and budget-constrained recall compared to recorded, random, greedy, and cost-unaware baselines on industrial embedded test sessions) and RO3 (to empirically evaluate the proposed cost-aware NSGA-II using the public Westermo test results dataset across varying setup-to-execution cost regimes against recorded, random, fault-greedy, setup-greedy, and cost-unaware NSGA-II baselines).
 
 
 ### 2.6.4 Summary of Research Gaps
 
+Table 5 summarizes the three research gaps and their direct mapping to the research questions and objectives of this study.
 
 **Table 5: Research Gaps Mapped to Research Questions and Objectives**
 
 | Gap | Statement | Mapped RQ & RO |
 | --- | --- | --- |
-| G1 | Existing black-box TCP models treat test cost as static and order-independent rather than modeling sequence-dependent hardware setup transitions | RQ1, RO1 |
-| G2 | Existing black-box TCP models treat test cost as static and order-independent rather than modeling sequence-dependent hardware setup transitions | RQ2, RO2 |
-| G3 | Public embedded benchmarks lack native setup-time fields, leaving the sensitivity of cost-aware TCP across setup-to-execution regimes and industrial domains empirically unestablished. | RQ3, RO3 |
+| G1 | Existing black-box TCP models treat test cost as static and order-independent rather than modeling sequence-dependent hardware setup transitions. | RQ1, RO1 |
+| G2 | Multi-objective NSGA-II has not been adapted to optimize sequence-dependent makespan and APFDc jointly with strict prior-only Pareto candidate and compromise selection. | RQ2, RO2 |
+| G3 | Public embedded benchmarks lack native setup-time fields, leaving the sensitivity of cost-aware TCP across low, medium, and high setup-to-execution regimes on chronological industrial sessions empirically unestablished. | RQ3, RO3 |
 
 
 ## 2.7 Chapter Summary

@@ -22,12 +22,29 @@
     - [X] Drafted Section 2.4 prose and revised `Table 2.3`–`Table 2.4` to focus strictly on existing literature/benchmarks (`392` words, `0` em-dashes, `0` semicolons; no `"Present Study"` row or Ch. 3 specifics).
     - [X] Drafted Section 2.5 (Limitations of Existing Approaches) in `docs/drafts/ch2_literature_review.md` (`387` words, `0` em-dashes, `0` semicolons; Option A pure literature review framing).
     - [X] Drafted Section 2.6 (Research Gaps and Mapping to Research Objectives, `389` prose words, `Table 2.5`) and Section 2.7 (Chapter Summary, `174` words) in `docs/drafts/ch2_literature_review.md` (`0` em-dashes, `0` semicolons).
-  - [ ] `THS-02D` (Dec 9–10): Rewrite Chapter 3 (`3.1–3.7` Option A), document `DEC-11`/`DEC-12` Westermo `N/rel=M` protocol, `sys_profile`/`cfg_signature`, `0.2x/1x/5x` regimes, and datasets/tools/statistical validation.
+  - [X] `THS-02D` (Dec 9–10): Rewrite Chapter 3 (`3.1–3.7` Option A), document `DEC-11`/`DEC-12` Westermo `N/rel=M` protocol, `sys_profile`/`cfg_signature`, `0.2x/1x/5x` regimes, and datasets/tools/statistical validation.
+    - [X] Dec 14: Replaced the Chapter 3 draft scaffold with the methodology text and Tables 6–10 that are currently written in the report DOCX.
     - [X] Drafted Chapter 3 framework scaffold (`3.1`, `3.2` + `Figure 3.1` + MQF 7 justifications, `3.7`), pre-verified `Table 3.1`–`Table 3.5`, and section-by-section cheaper-model authoring instructions (`3.3`–`3.6`) in `docs/drafts/ch3_methodology.md`.
-  - [ ] `THS-02E` (Dec 11): Rewrite Chapter `4.1` (unified pipeline, Eq. 4.1–4.3 + `A1` assumptions, `cost_nsga2`) & `4.2` (verified 5-test analytical proof + Pareto front).
-  - [ ] `THS-02F` (Dec 12): Write Chapter `4.3 Result and Discussion` from the prior-only `EXP-04` results (`DEC-12`) + MQF 7 critical reflection; distinguish objective-specific candidate selections from a single deployable trade-off policy.
+    - [X] Revised `Figure 3.1` into six phase panels with separate activities and outcomes, matching the user's reference structure while retaining the current research protocol.
+    - [X] Finalized Section `3.2` prose, including benchmark, optimizer, prior-only selection, and statistical-method justifications.
+    - [X] Drafted Section `3.3` Dataset and Tools Overview, covering Westermo, ABB proxy mapping, the synthetic factorial testbed, and the Python/workstation environment.
+    - [X] Drafted Section `3.4` Proposed Method and Baselines, covering the sequence-dependent cost model, NSGA-II operators and seeding, baseline behavior, and scope boundaries.
+    - [X] Drafted Section `3.5` Experimental Design and Procedure, covering the chronological `N` and `M` Westermo procedure, prior-only feature/setup calibration, Pareto compromise rules, and the secondary `81`-suite synthetic sensitivity design.
+    - [X] Drafted Section `3.6` Evaluation Metrics and Statistical Validation, covering `Table 3.5` metrics, post-hoc `Recall@Budget` cutoffs, the `3,075`-comparison `EXP-02` protocol, and interpretation caveats.
+    - [X] Finalized Section `3.7` Chapter Summary (`129` words, `0` em-dashes, `0` semicolons), summarizing Sections `3.2` through `3.6` and bridging to `CHAPTER 4`.
+  - [X] `THS-02E` (Dec 11 / Scoped to 4.1–4.2 for this semester under `DEC-13` Westermo-only): Rewrite Chapter `4.1` (Introduction) & `4.2` (`4.2.1–4.2.6`: Westermo unified pipeline, Eq. 4.1–4.4 + `A1` assumptions, `cost_nsga2`, execution flow, verified 5-test analytical proof + Pareto front, preliminary Westermo `DEC-12`/`EXP-02`/`EXP-05` findings, and expected next-semester outcomes).
+    - [X] Dec 14: Created Chapter 4 (`4.1`–`4.2`) frame, outline, `4.1` framework draft, `Figure 2`–`Figure 3`, `Table 11`–`Table 15`, and cheaper-model authoring guide in `docs/drafts/ch4_proposed_work.md` (`0` em-dashes, `0` semicolons).
+    - [X] Dec 15: Drafted Section `4.2.1` (Unified Data Pipeline and Black-Box Schema) in `docs/drafts/ch4_proposed_work.md` (`Figure 2`, `Table 11`, `0` em-dashes, `0` semicolons), and aligned Chapters 3 and 4 (`DEC-13`) to Westermo + setup-model augments only (with excluded-benchmark rationale in Ch. 3).
+    - [X] Dec 15: Aligned Chapter 2 (`2.5.3` heading, `2.6.3 Gap 3`, `Table 5` `G2`/`G3`) and refined Chapter 3 / Section `4.1` phrasing under `DEC-13`; drafted Section `4.2.2` (Sequence-Dependent Hardware Setup Cost Model, Eqs. `4.1`–`4.4` + `A1` justifications) in `docs/drafts/ch4_proposed_work.md` (`0` em-dashes, `0` semicolons across Ch. 2–4 drafts).
+    - [X] Dec 16: Drafted Section `4.2.3` (Cost-Aware NSGA-II Algorithm Design) in `docs/drafts/ch4_proposed_work.md` (`4` paragraphs, `427` words, `0` em-dashes, `0` semicolons; verified `1,350`-run Westermo runtime and Pareto statistics).
+    - [X] Dec 16: Cleaned up code-template `<system>`/`<parameters>` wording in Section `4.2.1` (`Table 11` + prose) and drafted Section `4.2.4` (Overall Prioritization and Evaluation Flow, `Figure 3`) in `docs/drafts/ch4_proposed_work.md` (`3` prose paragraphs, `317` prose words, `0` em-dashes, `0` semicolons).
+    - [X] Dec 16: Drafted Section `4.2.5` (Analytical Verification and Small-Suite Proof, `Table 12`–`Table 14`) in `docs/drafts/ch4_proposed_work.md` (`7` prose paragraphs, `991` prose words, `0` em-dashes, `0` semicolons; verified against `45` passing `pytest` assertions in `tests/test_analytical_proof.py`).
+    - [X] Dec 16: Drafted Section `4.2.6` (Preliminary Empirical Findings and Expected Outcomes, `Table 15`) in `docs/drafts/ch4_proposed_work.md` (`6` prose paragraphs, `750` prose words, `0` em-dashes, `0` semicolons; verified all 84 `Table 15` cells and `3,075` `EXP-02` direction counts directly from CSVs, completing `THS-02E`).
+  - [ ] `THS-02F` (Next Semester): Write Chapter `4.3`–`4.5` (Result and Discussion, Chapter Summary) from extended/tuned experiments + MQF 7 critical reflection; distinguish objective-specific candidate selections from a predeclared operational policy.
+    - Include formal "best bang-for-buck / balanced trade-off" evaluation (`EXP-06`, also adding metric rows to Ch. `3.6` / `Table 10`): (1) **Per-Session Normalized Distance to Utopia (`d_utopia`)** across all single-schedule baselines, (2) **2D Realized Hypervolume (`HV`)** across Pareto fronts and single-point baselines, and (3) **Makespan-Capped ("Nightly Window SLA", e.g., `<= 1.05x` predicted makespan) selection** + asymmetric marginal gain-vs-cost framing (avoiding raw unnormalized `APFDc / Normalized Makespan` ratios).
   - [ ] `THS-02G` (Dec 13): Assemble Chapters 1–4 in UTM `.docx`, run QA checklist, and submit draft to Ts. Dr. Johanna.
 - `THS-03` (Dec 14–20): Supervisor feedback integration, front matter (`ABSTRACT`, `LIST OF SYMBOLS`, TOC/TOF), Chapter 5 status confirmation, and final submission.
+  - [X] Dec 16: Drafted short interim Chapter 5 placeholder (`5.1 Research Outcomes`, `5.2 Contributions to Knowledge`, `5.3 Future Works`) in `docs/drafts/ch5_conclusion.md` (`4` paragraphs, `370` prose words, `0` em-dashes, `0` semicolons), retaining original Chapter 5 phrasing while replacing legacy medical-device/CR references and accurately qualifying Westermo baseline comparisons (`DEC-13`).
 
 ---
 
@@ -40,7 +57,11 @@
 - *(No open items)*
 
 ### Loop 3: Algorithms & Experiments (`[L3-Algo]`)
-*(No open items)*
+- [ ] **`EXP-06` `[L3-Algo]` (Next Semester) Formalize & test balanced trade-off ("bang-for-buck") evaluation metrics**
+  - Add unit-tested implementations (`src/metrics.py` / `src/pareto_selection.py` + `tests/`) and statistical comparisons for:
+    1. **Per-Session Normalized Distance to Utopia (`d_utopia`):** Min-max scale realized makespan (`0` best, `1` worst) and `APFDc` (`1` best, `0` worst) per `(suite, setup_regime)` across all compared schedules and measure Euclidean distance to `(0, 1)`. *(Diagnostic check on current 40 detection-eligible Westermo sessions: `nearest-ideal` `0.3851 / 0.4025 / 0.3868` and `geometric-knee` `0.4305 / 0.4393 / 0.4261` rank #1 and #2 in low/medium/high, beating `fault-greedy` `0.5220–0.5310`, `setup-greedy` `0.5548–0.6450`, `unoptimized` `0.6149–0.6483`, `cost-unaware-nsga2` `0.9253–0.9528`, and `random` `1.1763–1.1830`.)*
+    2. **2D Realized Hypervolume (`HV`):** Dominated area in `(Normalized Makespan, APFDc)` space relative to fixed worst-case reference `(2.0, 0.0)`. *(Diagnostic check: `cost-aware-nsga2` achieves `0.8192 / 0.8067 / 0.8257` across low/medium/high vs `fault-greedy` `0.7319 / 0.6310 / 0.5169` and `cost-unaware-nsga2` `0.6137 / 0.4399 / 0.2532`.)*
+    3. **Makespan-Capped ("Nightly Window SLA") Prior-Only Policy:** Predeclared rule maximizing predicted `APFDc` subject to `predicted_normalized_makespan <= cap` (e.g., `1.02x` or `1.05x`), evaluated on held-out chronological sessions alongside asymmetric gain-vs-cost percentages. *(Note: avoid raw `APFDc / Normalized Makespan` ratios because unequal objective spreads overweight `APFDc` in `0.2x` and `1.0x` regimes.)*
 
 ### Loop 4: Thesis Writing & Defense (`[L4-Thesis]`)
 - [ ] **`THS-03` `[L4-Thesis]` Draft Chapters 4.4 (Results & Discussion) & 5 (Conclusion)**

@@ -15,7 +15,7 @@
 
 ## 3. Data & Scope Policy (Important)
 - **No proprietary company data:** Do not rely on confidential hearing-aid/employer datasets.
-- **Publicly grounded + reproducible:** Evaluate on cited public embedded/industrial benchmarks (primary targets: **Westermo Test Results Dataset**, **ABB Robotics Paint Control & IOF/ROL**) augmented with transparent, literature-grounded setup-component models, alongside a **controlled synthetic testbed generator** for sensitivity analysis.
+- **Publicly grounded + reproducible (`DEC-13`):** Evaluate on the cited public **Westermo Test Results Dataset** augmented with transparent, deterministic setup-component models (`cfg_signature`, `sys_profile`) and prior-calibrated `0.2x / 1.0x / 5.0x` setup-cost regimes. (Earlier ABB Robotics and synthetic testbed artifacts remain archived in the repo, while Chapter 3 documents why alternative benchmarks were considered and excluded.)
 - **Black-box assumption:** No source-code coverage or AST-diff inputs; prioritization uses only test execution durations, historical failure outcomes, and test-environment setup/component requirements.
 
 ## 4. Workspace Map
