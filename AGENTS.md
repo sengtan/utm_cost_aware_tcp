@@ -23,7 +23,7 @@
 - `TASKBOARD.md` — Living backlog of Big Loops, Small Loops, open issues, and fixes.
 - `WORKLOG.md` — Reverse-chronological lab notebook of every session, experiment, and result.
 - `DECISIONS.md` — Numbered architectural & methodological decisions (for thesis & viva defense).
-- `docs/` — Proposal documents, chapter drafts, figures, and supervisor notes.
+- `docs/` — Proposal documents, chapter drafts, figures, UTM formatting guide (`docs/utm_thesis_guidelines_2023.md`), and supervisor notes.
 - `thesis/` — Initial dissertation draft, proposal form, and UTM reference template.
 - `data/raw/` — Unmodified public benchmark downloads (gitignored if large; keep provenance notes).
 - `data/processed/` — Cleaned, normalized test suites ready for experiments.
@@ -59,7 +59,8 @@ We work in two nested cadences:
   - **Recall@Budget / Faults@Budget:** Faults detected before hitting time budget $B$ (e.g., 25%, 50%, 75% of unoptimized time).
 - **Reproducibility:** Every stochastic run (Random, NSGA-II) must log fixed random seeds, population size, generations, crossover/mutation rates, and runtime.
 
-## 7. Thesis Writing Style Rules
+## 7. Thesis Writing & Formatting Rules
+- **UTM Formatting Standard:** Follow [`docs/utm_thesis_guidelines_2023.md`](./docs/utm_thesis_guidelines_2023.md) (converted from `thesis/Thesis-Guideline-18.10.2023-1-1.pdf` and `thesis/UTM-Thesis-Template-v5-2026-Reference.dotx`) for structure, margins, Word styles (`Heading 1`–`4`, `Para 2 lines`, `Para 4 lines`, `Para 2a`, `Para 4a`, `Caption for Table`/`Figure`, borderless equation tables), chapter-based numbering, pagination, bilingual abstract, references, Turnitin/AI disclosure, and ETD rules.
 - **Punctuation:** Do not use em-dashes or semicolons in drafted thesis prose. Use periods, commas, or shorter sentences instead.
 - **Clarity and Tone:** Write in simple, direct, and easy-to-understand English at a high-school or diploma reading level. Keep proper technical terms whenever they are accurate and appropriate (for example, `black-box TCP`, `sequence-dependent setup cost`, `APFDc`, `NSGA-II`, `Pareto front`).
 - **Paragraph Length:** Prefer short, clear paragraphs so each main idea is easy to follow.
